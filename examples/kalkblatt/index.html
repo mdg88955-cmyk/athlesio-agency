@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkblatt – Angebotsrechner für Freelancer</title>
+<meta name="description" content="Berechne deinen Netto-Festpreis aus Aufwand, Kosten und Zielmarge. Vergleiche drei Szenarien und drucke dein Angebot direkt im Browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap top">
+<div class="wordmark"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M1 1h9v34H1zm12 15L25 1h11L22 18l14 17H25L13 20z"/></svg>Kalkblatt</div>
+<div class="actions"><button id="open" type="button">Entwürfe <span id="amount">0</span></button><button type="button" class="dark" id="save">Speichern</button></div>
+</div></header>
+<main class="wrap">
+<section class="intro"><div><div class="eyebrow">01 &nbsp; / &nbsp; Angebotsrechner</div>
+<h1>Was kostet dein Projekt?</h1>
+<p>Plane deinen Festpreis und sieh, wie viel bei Mehraufwand übrig bleibt.</p></div>
+<button type="button" id="reset">Beispiel laden</button></section>
+<div class="grid">
+<form id="inputs" novalidate>
+<label class="wide">Leistung oder Projekt<input id="name" maxlength="70" required value="Branding &amp; Webdesign"></label>
+<label>Arbeitszeit<span class="field"><input id="hours" inputmode="decimal" value="32"><span>Std.</span></span></label>
+<label>Interner Stundensatz<span class="field"><input id="rate" inputmode="decimal" value="65"><span>€/Std.</span></span></label>
+<label>Variable Kosten<span class="field"><input id="variable" inputmode="decimal" value="120"><span>€/Projekt</span></span></label>
+<label>Fixkosten im Monat<span class="field"><input id="fixedCosts" inputmode="decimal" value="600"><span>€</span></span></label>
+<label>Projekte pro Monat<span class="field"><input id="count" inputmode="numeric" value="3"><span>Stück</span></span></label>
+<label>Zielmarge<span class="field"><input id="margin" inputmode="decimal" value="25"><span>%</span></span></label>
+<div class="wide" role="alert" id="error"></div>
+<details class="wide"><summary>Wie wird der Preis berechnet?</summary>
+<p>Arbeitszeit × interner Kostensatz plus variable Kosten und anteilige Fixkosten ergeben die Selbstkosten. Für 25 % Marge teilen wir durch 0,75. Beträge werden auf volle Cent aufgerundet.</p>
+<p>Der Deckungsbeitrag ist der Preis abzüglich Arbeit und variabler Kosten. Die Gewinnschwelle zeigt, wie viele gleichartige Projekte die monatlichen Fixkosten decken. Ohne Fixkosten liegt sie bei null.</p></details>
+</form>
+<section class="sheet" aria-label="Kalkulation">
+<div class="eyebrow">Dein Angebot · netto</div>
+<output id="price" aria-live="polite"></output>
+<div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<dl>
+<div><dt>Arbeitskosten</dt><dd id="labor"></dd></div>
+<div><dt>Variable Kosten</dt><dd id="extra"></dd></div>
+<div><dt>Fixkostenanteil</dt><dd id="overhead"></dd></div>
+<div><dt>Gewinn pro Projekt</dt><dd id="profit"></dd></div>
+</dl>
+<div class="pair"><div>Deckungsbeitrag<strong id="contribution"></strong></div><div>Gewinnschwelle<strong id="be"></strong></div></div>
+<button type="button" id="preview">Angebot ansehen <span aria-hidden="true">↗</span></button>
+</section>
+</div>
+<section class="scenarios">
+<div class="eyebrow">02 &nbsp; / &nbsp; Stresstest</div>
+<h2>Wenn die Arbeitszeit abweicht</h2>
+<p>Der Angebotspreis bleibt in allen drei Fällen gleich.</p>
+<div id="cases"></div>
+</section>
+<div id="status" role="status"></div>
+</main>
+<footer class="wrap">Kalkblatt · Athlesio Agency <span>Lokale Berechnung · Alle Preise netto</span></footer>
+<dialog id="drafts" aria-labelledby="archive"><h2 id="archive">Entwürfe</h2><p>Nur in diesem Browser gespeichert. Verwende keine vertraulichen Projektbezeichnungen.</p><div id="list"></div><form method="dialog"><button>Schließen</button></form></dialog>
+<dialog id="quote" aria-labelledby="title"><article id="paper"><div class="eyebrow">Angebot &nbsp; / &nbsp; <span id="date"></span></div><h2 id="title"></h2><p>Pauschalpreis für die oben genannte Leistung</p><div class="line"><strong>Gesamt netto</strong><strong id="sum"></strong></div><p>Unverbindlicher Entwurf · Beträge ohne Umsatzsteuer</p></article>
+<div class="actions"><form method="dialog"><button>Zurück</button></form><button id="print" class="dark">Drucken / PDF</button></div></dialog>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body></html>

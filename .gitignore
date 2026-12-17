@@ -1,0 +1,9 @@
+.athlesio/
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+*.sqlite*
+__pycache__/
+.DS_Store

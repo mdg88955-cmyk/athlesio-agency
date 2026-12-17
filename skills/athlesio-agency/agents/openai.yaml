@@ -1,0 +1,4 @@
+interface:
+  display_name: "Athlesio Agency"
+  short_description: "Vom Gründungsbriefing zum getesteten Produkt"
+  default_prompt: "Nutze $athlesio-agency, um aus meiner Idee ein getestetes MVP und ein Launch-Paket zu entwickeln."
