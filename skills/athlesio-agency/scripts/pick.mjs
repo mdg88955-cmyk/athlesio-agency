@@ -26,7 +26,7 @@ export const routes = {
  "image": ["ai-image-generation", "media", "inference.sh"],
  "video": ["ai-video-generation", "media", "inference.sh"],
  "avatar": ["ai-avatar-video", "media", "inference.sh"],
- "discover": ["find-skills", "integrations", "Plugin Management or skills.sh"],
+ "discover": ["find-skills", "sources", "Plugin Management or skills.sh"],
  "system": ["ui-ux-pro-max", "design"],
  "taste": ["ui-taste", "design", "Uizze"],
  "ios": ["ios-design", "apps", "Build iOS Apps"],

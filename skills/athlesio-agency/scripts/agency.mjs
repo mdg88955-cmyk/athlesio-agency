@@ -46,11 +46,7 @@ function fingerprint(path,missingOK=false) {
 const domains = ['ecommerce','websites','apps','games','saas']
 const extras = {
   ...Object.fromEntries(Object.entries(library).map(([name,[,guide]])=>[name,guide])),
-  interview:'clarify', teach:'clarify', handoff:'clarify',
-  architecture:'craft', domain:'craft', review:'craft', tdd:'craft',
-  browser:'design', mobile:'design', ui:'design', triage:'diagnose', azure:'diagnose',
-  image:'media', video:'media', avatar:'media', animation:'media',
-  provider:'integrations', discover:'sources'
+  ui:'design', animation:'media', provider:'integrations'
 }
 
 // Pure planner. No secrets, arbitrary URLs or executable provider instructions.
