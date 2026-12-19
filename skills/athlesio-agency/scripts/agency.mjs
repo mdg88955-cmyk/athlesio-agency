@@ -42,9 +42,36 @@ function fingerprint(path,missingOK=false) {
   check(!isAbsolute(rel) && !rel.startsWith('..'+sep) && statSync(item).isFile())
   return hash(readFileSync(item))
 }
+const domains = ['ecommerce','websites','apps','games','saas']
+const extras = {
+  interview:'clarify', teach:'clarify', handoff:'clarify',
+  architecture:'craft', domain:'craft', review:'craft', tdd:'craft',
+  browser:'design', mobile:'design', ui:'design', triage:'diagnose', azure:'diagnose',
+  image:'media', video:'media', avatar:'media', animation:'media',
+  provider:'integrations', discover:'sources'
+}
+
+// Pure planner. No secrets, arbitrary URLs or executable provider instructions.
+export function plan(scope, domain, ...needs) {
+  mode(scope)
+  check(domain==='-' || domains.includes(domain))
+  check(needs.every(n=>Object.hasOwn(extras,n)))
+  const modules=new Set(routes[scope])
+  if(domain!=='-' && !['quick','resume'].includes(scope)) modules.add(domain)
+  const outputs=new Set()
+  for (const n of needs) {
+    modules.add(extras[n])
+    if(extras[n]==='media') outputs.add(n==='image'?'original-artwork':'seekable-preview')
+    if(n==='avatar') outputs.add('check-consent-or-use-type')
+    if(n==='azure') outputs.add('redacted-offline-diagnosis')
+    if(n==='provider') outputs.add('draft-only')
+  }
+  return {mode:scope,modules:[...modules],outputs:[...outputs],externalActions:[]}
+}
 export async function run([cmd,...a]) {
+  if(cmd==='plan') return plan(...a)
   if(cmd==='route') {
-    check(a.length===1 || (a.length===2 && ['ecommerce','websites','apps','games','saas'].includes(a[1])))
+    check(a.length===1 || (a.length===2 && domains.includes(a[1])))
     return {mode:mode(a[0]),modules:[...routes[a[0]],...a.slice(1)],...(a[0]==='auto'?{choose:'narrowest applicable mode'}:{})}
   }
   if(cmd==='economics') return economics(...a)

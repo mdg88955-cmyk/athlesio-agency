@@ -2,7 +2,13 @@
 
 Inspect the existing stack, worktree and tests. Implement one real end-to-end slice before adding auxiliary features. Choose the simplest deployable architecture consistent with scale and privacy requirements. Specify ownership of data, schema constraints, migration and rollback for persistent changes. Keep network adapters replaceable by local fixtures. Test invalid input and interruption as well as success. Document the actual start command and prerequisites.
 
+## Optional planning helper
+
+In an approved environment with Node 22.20+ and the skill already present, run `node A plan full ecommerce video browser` with A pointing to scripts/agency.mjs. Inputs are explicit labels, never customer data. The helper lists references and delivery options only. It cannot authorize or run providers. See [the source catalog](sources.md) for alternatives when tools are absent.
+
 ## Project record
+
+For link-only use, keep a short [handoff](clarify.md) in chat. Skip file-backed commands. With approved persistent storage, use the following procedure.
 
 Use Node 22.20 or newer. From the project root, substitute the absolute installed script path for A in these commands. Keep .athlesio/ out of source control and public artifacts. Only use project-relative paths to non-sensitive deliverables. Never checkpoint raw brief text or provider responses.
 

@@ -6,4 +6,6 @@ For a calculator, separate inputs from derived values, keep units visible, expla
 
 Review at 375 and 1440 CSS pixels and at enlarged text. Check focus order, labels, contrast, keyboard-only completion, target size, long German strings, reduced motion and error recovery. Use real rendered states, including overflow and empty data. Record untested devices honestly.
 
-If installed, use frontend-design for visual direction or query ui-ux-pro-max locally for a specific interaction or palette. Read only the resource needed for that decision.
+For frontend design, give the product one distinctive interaction tied to its purpose. Use an approved reference only to extract a principle such as density or hierarchy. For mobile, check thumb reach, safe areas, keyboard occlusion, offline recovery, permission denial and back navigation. Do not upload screenshots to a design service without approval.
+
+Use an available browser to exercise the primary action and a failure path. Prefer stable semantic locators. Wait for the visible outcome, reacquire controls after navigation and inspect the resulting state. Use isolated synthetic data. Never replay a real checkout. Record actual viewport, inputs and results. If no browser is available, mark visual checks pending.

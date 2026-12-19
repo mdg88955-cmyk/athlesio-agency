@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalkblatt · Der Preis steht</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e6e9e3;color:#121923;font:16px/1.35 system-ui,sans-serif;display:grid;place-items:center;min-height:100svh}
+main{width:min(94vw,480px);padding:16px 0}
+article{background:#1c36bb;color:white;padding:7%;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;font-size:clamp(16px,5.5vw,27px);overflow:hidden}
+header,footer,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header{font-weight:770;letter-spacing:-.05em}
+small,footer{font:550 .48em/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+h1{font-size:1.75em;line-height:1.04;letter-spacing:-.055em;margin:.4em 0;max-width:12ch;min-height:3.15em;text-wrap:balance}
+b{font-variant-numeric:tabular-nums}
+strong{font-size:2.1em;line-height:1.1;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+figure{margin:0;background:#f7f9ec;color:#112039;padding:6%}
+.row{font-size:.72em}
+.track{height:.64em;background:#d3d9ec;margin:.55em 0 1em}
+#bar{height:100%;background:#223eb8;transform-origin:left}
+footer{color:#d5ff6f;margin-top:1em}
+nav{margin:14px 0}input{width:100%;min-width:32px;accent-color:#1c36bb}
+button{color:white;background:#121923;border:0;border-radius:4px;padding:12px 15px;min-height:44px;font:inherit;cursor:pointer}
+output{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}
+a{color:#1933a7;font-weight:650}p{font-size:14px;max-width:54ch}
+</style>
+<main>
+<article aria-label="Festpreis bei zusätzlichem Aufwand">
+<header>Kalkblatt<small>Festpreis · 3.200 €</small></header>
+<h1 id="title">Der Preis steht.</h1>
+<figure>
+<div class="row"><span>Aufwand</span><b id="hours">32,0 Std.</b></div>
+<div class="track"><div id="bar"></div></div>
+<div class="row"><span>Gewinn</span><b id="margin">25 %</b></div>
+<strong id="profit">800 €</strong>
+</figure>
+<footer><span id="caption">Planung</span><span>Kalkblatt / 01</span></footer>
+</article>
+<nav aria-label="Vorschau">
+<button id="play" type="button">Start</button>
+<input id="frame" aria-label="Bild der Vorschau" type="range" min="0" max="209" value="0">
+<output id="time" for="frame">0,0 / 7 s</output>
+</nav>
+<a href="index.html">Eigenen Festpreis prüfen →</a>
+<p>Rechenbeispiel mit 65 € je Stunde. Bei 6,4 Stunden Mehraufwand fällt der Gewinn von 800 € auf 384 €. Der vereinbarte Preis bleibt gleich.</p>
+</main>
+<script src="model.js"></script>
+<script>
+const at=id=>document.getElementById(id)
+const base=calculate({hours:32,rate:65,variable:120,fixedCosts:600,count:3,margin:25})
+const comma=n=>n.toFixed(1).replace('.',',')
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+let raf=0
+function show(f){
+  const phase=f<60?0:f<150?1:2
+  const p=motion.matches?(phase===2?1:0):Math.max(0,Math.min(1,(f-60)/89))
+  const extra=Math.round(p*64)
+  const profit=base.profit-650*extra
+  at('title').textContent=['Der Preis steht.','Noch eine Runde Feedback?','Was bleibt dir übrig?'][phase]
+  at('caption').textContent=['Planung','Zusätzlicher Aufwand','Vor der Zusage prüfen'][phase]
+  at('hours').textContent=comma(32+extra/10)+' Std.'
+  at('bar').style.transform='scaleX('+(profit/base.profit)+')'
+  at('profit').textContent=(profit/100).toLocaleString('de-DE')+' €'
+  at('margin').textContent=comma(100*profit/base.price)+' %'
+  at('frame').value=f
+  at('time').textContent=comma(f/30)+' / 7 s'
+}
+function stop(){
+  cancelAnimationFrame(raf)
+  raf=0
+  at('play').textContent='Start'
+}
+at('frame').oninput=e=>{stop();show(Number(e.target.value))}
+at('play').onclick=()=>{
+  if(raf)return stop()
+  const current=Number(at('frame').value)
+  const start=performance.now()-(current===209?0:current)*1000/30
+  at('play').textContent='Pause'
+  function tick(now){
+    const f=Math.max(0,Math.floor((now-start)*30/1000))
+    show(Math.min(209,f))
+    if(f>=210)stop()
+    else raf=requestAnimationFrame(tick)
+  }
+  raf=requestAnimationFrame(tick)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+show(0)
+</script>
+</html>

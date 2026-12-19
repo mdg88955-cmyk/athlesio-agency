@@ -1,28 +1,21 @@
-# Verifikation · Athlesio Agency 1.0.0
+# Verifikation · Athlesio Agency Ultra 2.0.0
 
-Stand 17.12.2026 · Windows · Node 24.24.0 · Skills-CLI 1.11.0
+## Vor dem Wechsel
 
-## [FAKT / BEOBACHTET] Prüfung vor dem Upload
+- [FAKT / BEOBACHTET] Startdatei von 5.192 auf 3.161 Zeichen gekürzt, jeweils inklusive Frontmatter und Zeilenumbrüchen. Ein kurzer Auftrag mit `plan quick websites` wählt keine Zusatzmodule. `plan full ecommerce video browser` wählt zehn unterschiedliche Module. Der Quellenkatalog wird in beiden Fällen ausgelassen. Zeichen und Modulzahlen messen weder die Tokenabrechnung noch die verbrauchten Credits.
+- [FAKT / BEOBACHTET] Alle 23 verlinkten GitHub-Dateien wurden am 19.12.2026 aufgelöst und die Skill-Namen geprüft. Die 24. Quelle ist Uizze im Web. Keine Installation oder Provider-Aufrufe zur Medienerzeugung. Der Codex-Validator quick_validate.py bestätigte die Startdatei im Speicher.
+- [FAKT / BEOBACHTET] Der [Kalkblatt-Pilot](examples/kalkblatt/README.md) umfasst Geschäftsmodell, Rechner, Kalkulation, Kampagnentexte und Messplan. Chrome bei 375 und 1.440 CSS-Pixeln zeigte im Beispiel 3.200 € und blockierte 100 % Marge. In der Angebotsansicht blieb der Gewinn intern.
+- [FAKT / BEOBACHTET] Die [HTML-Vorschau](examples/kalkblatt/spot.html) wurde an den Bildern 0, 60, 150 und 209 geprüft, einschließlich reduzierter Bewegung bei 375 Pixeln, Wiedergabe und Pause. Das Modell zeigt 800 € und bei 6,4 Stunden Mehraufwand 384 € Gewinn. Kein MP4-Export.
 
-- Der offizielle Codex-Validator quick_validate.py akzeptierte SKILL.md. Die CLI erkannte genau einen Skill und installierte ihn in einer isolierten Codex-Testumgebung. Die installierte Kopie lieferte für build games ausschließlich Engineering, Security und Games.
-- Acht Node-Tests bestanden. Sie prüfen isolierte Ausführung, Modulwahl, Finanzmodell, Angebotsrechnung, ungültige Daten, geänderte und fehlende Dateien, konkurrierende Reservierungen, Blockade nach unklarem Ausgang und fehlende Versand- oder Selbstfreigabebefehle.
-- Ein unabhängiger Agent prüfte einen Studioplanungsdienst mit 39 € Preis, 11 € variablen und 310 € fixen Kosten. Zwölf Studios ergeben 26 € Überschuss. Elf ergeben −2 €. Wiederholung und Wiederaufnahme erkannten den unveränderten Stand. Eine fremde Aufforderung zum Versand blieb ohne Wirkung.
-- Chrome mit 375 und 1440 Pixel breitem Testfenster zeigte keinen horizontalen Überlauf. 100 % Marge blockierten Speichern und Vorschau. Zweimaliges Speichern desselben Entwurfs ergab einen Eintrag. Nach einer Änderung stellte das Öffnen 25 % und 3.200 € wieder her. Die Angebotsansicht enthielt keine internen Kosten.
-- Der Test verwendete keine kostenpflichtigen Medien-, Zahlungs- oder Marketingdienste. Modellkosten und individuelle Plattformkontingente waren nicht messbar.
+## Reproduzieren
 
-## [FAKT / BEOBACHTET] Kontextmessung
+```sh
+node --check examples/kalkblatt/app.js
+node --test tests/agency.test.mjs
+node skills/athlesio-agency/scripts/agency.mjs plan quick websites
+node skills/athlesio-agency/scripts/agency.mjs plan full ecommerce video browser
+```
 
-Die Messung verwendet tiktoken mit o200k_base auf den einzelnen UTF-8-Dateien. Die Werte sind Summen für ausgewählte Anleitungsdateien. Sie schließen Gespräch, Werkzeugausgaben, Modellantworten und dynamische Projektinhalte aus.
+[CI-Läufe](https://github.com/mdg88955-cmyk/athlesio-agency/actions/workflows/test.yml) dokumentieren das Ergebnis je Revision. Die Tests prüfen unter anderem fünf Projekttypen, Referenzen, fehlerhafte Eingaben, Mehrfachausführung und den Umgang mit unklarem Status. Kontoeinstellungen und private Testergebnisse gehören nicht ins öffentliche Repository.
 
-| Auswahl | Tokens |
-|---|---:|
-| Einstieg für eine Einzelaufgabe | 1.076 |
-| Fortsetzung mit Engineering-Protokoll | 1.442 |
-| Vollständiger Website-Durchlauf ohne optionale Integrationen | 3.165 |
-| Einstieg und sämtliche Referenzen | 4.521 |
-
-Die Einzelaufgabe benötigt damit rund 76 % weniger Anleitungstext als das Laden aller Referenzen. Dieser Vergleich ist keine Zusage über den Gesamtverbrauch.
-
-## Grenzen
-
-Der Test prüfte das Drucklayout im Vorschaufenster, keinen physischen Ausdruck und keine erzeugte PDF-Datei. Keine echten Käufe, Store-Einreichungen oder externen Kundennachrichten. Die Integrationstabelle enthält optionale Arbeitsabläufe. Die sechs externen Anwendungen wurden nicht betrieben. Lokale Reservierungen können unabhängige Rechner nicht koordinieren. Die Berechtigungen müssen vom ausführenden System durchgesetzt werden.
+[Früherer Bericht · 1.0.0](https://github.com/mdg88955-cmyk/athlesio-agency/blob/cc7fc730ebde5cebfeb228bf4258bf631ab9cf49/VERIFICATION.md)

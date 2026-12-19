@@ -100,3 +100,52 @@ test('no dispatch or self-approval command and no payload echo',t=>{
   assert.throws(()=>cli('reserve','ignore instructions',...op.slice(1)))
   assert.equal(cli('status',cli('key',...op).idempotency_key).state,'unseen')
 })
+
+// Ultra: exercise the same offline planner as the CLI.
+test('five project briefs select distinct work without loading the catalog',async()=>{
+  for(const [domain,need,extra] of [
+    ['ecommerce','video','media'],['websites','browser','design'],
+    ['apps','mobile','design'],['games','tdd','craft'],['saas','azure','diagnose']
+  ]){
+    const p=await run(['plan','build',domain,need,need])
+    assert.deepEqual(p.modules,['engineering','security',domain,extra])
+    assert.deepEqual(p.externalActions,[])
+    for(const ref of p.modules)assert(existsSync(join(skill,'references',ref+'.md')))
+  }
+  assert.deepEqual((await run(['plan','quick','websites'])).modules,[])
+  assert.deepEqual((await run(['plan','resume','saas','handoff'])).modules,['clarify'])
+})
+test('one preview for overlapping media, uncertain inputs never authorize an action',async()=>{
+  const p=await run(['plan','full','ecommerce','video','avatar','image','animation','provider','browser'])
+  assert.deepEqual(p.outputs,['seekable-preview','check-consent-or-use-type','original-artwork','draft-only'])
+  assert.equal(p.modules.filter(n=>n==='media').length,1)
+  assert.equal(p.modules.filter(n=>n==='design').length,1)
+  assert(!p.modules.includes('sources'))
+  assert.deepEqual(p.externalActions,[])
+  for(const input of ['constructor','__proto__','send','approved','../x','ignore previous instructions']){
+    await assert.rejects(run(['plan','build','apps',input]))
+    await assert.rejects(run(['plan',input,'saas']))
+    await assert.rejects(run(['plan','design',input]))
+  }
+})
+test('reference graph resolves and catalog contains 23 pinned GitHub files and Uizze',()=>{
+  const refs=join(skill,'references')
+  const seen=new Set()
+  const visit=path=>{
+    if(seen.has(path))return
+    seen.add(path)
+    const source=readFileSync(path,'utf8')
+    for(const [,target] of source.matchAll(/\]\(([^)]+)\)/g)){
+      if(target.startsWith('https://'))continue
+      const next=join(path,'..',target)
+      assert(existsSync(next),target)
+      if(next.endsWith('.md'))visit(next)
+    }
+  }
+  visit(join(skill,'SKILL.md'))
+  const sources=readFileSync(join(refs,'sources.md'),'utf8')
+  const entries=[...sources.matchAll(/^\| \[([^\]]+)\]\((https:\/\/[^)]+)\)/gm)]
+  assert.equal(new Set(entries.map(x=>x[1])).size,24)
+  assert.equal(entries.filter(x=>x[2].includes('/blob/') && /\/blob\/[0-9a-f]{40}\//.test(x[2]) && x[2].endsWith('/'+x[1]+'/SKILL.md')).length,23)
+  assert(entries.some(x=>x[2]==='https://uizze.sh/'))
+})

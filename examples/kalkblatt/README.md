@@ -50,3 +50,7 @@
 | print_requested | Druckschaltfläche gedrückt | Absicht, kein bestätigter Export |
 
 [ANNAHME] In 14 Tagen 20 freiwillige Testsitzungen anstreben. Pro Sitzung nur Ereignisse ohne Namen, Beträge oder Freitext manuell zählen. Ab 14 aktivierten Sitzungen Zahlungsbereitschaft separat testen, bei 9–13 die Bedienung überarbeiten, darunter pausieren. Bei weniger als 20 Sitzungen bleibt die Entscheidung offen. Es sind weder Telemetrie noch Live-Tracking eingebaut.
+
+## Kampagnenvorschau
+
+[Sieben Sekunden im Browser](spot.html) · 210 Bilder bei 30 fps, manuell abspielbar und über den Regler überprüfbar. Die Vorschau verwendet die Kalkulation des Rechners. Bei reduzierter Bewegung wechseln nur die drei Zustände. Für den Test die Dateien zusammen bereitstellen. Kein Videoexport und kein Werbeversand.

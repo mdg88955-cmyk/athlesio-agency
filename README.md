@@ -1,10 +1,21 @@
-# Athlesio Agency
+# Athlesio Agency Ultra
 
-**Founder OS · v1.0.0 · Deutsch / English**
+**Founder OS · v2.0.0 · Deutsch / English**
 
 Ein Briefing für Onlineshops, Websites, Apps, Spiele und SaaS. Athlesio Agency verbindet Geschäftsmodell, Design, Entwicklung, Wirtschaftlichkeit und Markteinführung. Ein kurzer Auftrag lädt nur die dafür benötigten Anleitungen.
 
 **[Hier starten · Start here](START.md)** · [Skill](skills/athlesio-agency/SKILL.md) · [Kalkblatt-Demo](examples/kalkblatt/) · [Prüfbericht](VERIFICATION.md) · [MIT](LICENSE)
+
+## Was Ultra auswählt
+
+| Auftrag | Ergebnis |
+|---|---|
+| „Ändere den Kaufbutton“ | Text und direkte Prüfung, keine Zusatzmodule |
+| „Baue einen Shop mit Produktvideo“ | Geschäftskonzept, Warenkorb, Testkauf, Medien und Launch-Paket |
+| „Warum steigen die Fehler seit dem Release?“ | Eingrenzung anhand bereinigter Daten, Hypothesen und Prüfschritt |
+| „Übernimm den Projektstand“ | Geänderte Dateien, offene Entscheidungen und gezielte Wiederholung der Tests |
+
+Die [24 Quellen](skills/athlesio-agency/references/sources.md) dienen als Nachweis und für gezielte Vertiefung. Die Arbeitsanleitungen sind eigenständig. Externe Dienste werden weder installiert noch automatisch beauftragt. Die [Kampagnenvorschau](examples/kalkblatt/spot.html) zeigt ein Beispiel ohne externes Rendering.
 
 ## Direkt online nutzen
 
@@ -41,7 +52,8 @@ Node 22.20+ with built-in SQLite, tested on Node 24. No npm dependencies in this
 ```sh
 node --test tests/agency.test.mjs
 node skills/athlesio-agency/scripts/agency.mjs route build saas
+node skills/athlesio-agency/scripts/agency.mjs plan full ecommerce video browser
 node skills/athlesio-agency/scripts/agency.mjs economics 3900 1100 31000 12
 ```
 
-The helper prints JSON. Monetary inputs are cents. Only checkpoint and operation commands use a local SQLite record. It never grants permission or sends remote requests. See [checkpoints](skills/athlesio-agency/references/engineering.md) and [approval boundaries](skills/athlesio-agency/references/security.md). The optional demo stores a draft in the browser only when Save is selected.
+The helper prints JSON. Use `plan MODE DOMAIN [NEED ...]` with a domain or `-`. Supported needs: interview, teach, handoff, architecture, domain, review, tdd, browser, mobile, ui, triage, azure, image, video, avatar, animation, provider, discover. Repeated modules are deduplicated. This is a planning aid. It cannot grant permissions or send jobs. Monetary inputs are cents. Only checkpoint and operation commands use a local SQLite record. It never grants permission or sends remote requests. See [checkpoints](skills/athlesio-agency/references/engineering.md) and [approval boundaries](skills/athlesio-agency/references/security.md). The optional demo stores a draft in the browser only when Save is selected.
