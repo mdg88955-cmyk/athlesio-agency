@@ -40,6 +40,20 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 i.verify(root,spec)
 
+    def test_restricted_then_complete(self):
+        def synthetic(db,folder):
+            requests.append(len(db["skills"]))
+            for name in db["skills"]:
+                (folder/name).mkdir(parents=True)
+        with tempfile.TemporaryDirectory() as parent:
+            requests=[]
+            command=["install","install","--home",parent,"--skills-only"]
+            with patch.object(i,"modules",side_effect=synthetic),patch.object(i,"verify"):
+                for options in (["--without-uizze"], [], []):
+                    with patch("sys.argv",command+options):
+                        i.main()
+            self.assertEqual(requests,[24,2])
+
     def test_download_errors_stay_in_staging(self):
         with tempfile.TemporaryDirectory() as parent:
             root=Path(parent)

@@ -82,7 +82,7 @@ const op=['pilot','publish','demo','a'.repeat(64)]
 test('reservation is atomic across processes and unknown is blocking',async t=>{
   const {dir,cli}=setup(t)
   const key=cli('key',...op).idempotency_key
-  const race=await Promise.all([1,2].map(()=>promisify(execFile)(process.execPath,[script,'reserve',...op],{cwd:dir})))
+  const race=await Promise.all(Array.from({length:8},()=>promisify(execFile)(process.execPath,[script,'reserve',...op],{cwd:dir})))
   assert.equal(race.filter(x=>JSON.parse(x.stdout).fresh).length,1)
   cli('finish',key,'unknown')
   assert.equal(cli('reserve',...op).fresh,false)

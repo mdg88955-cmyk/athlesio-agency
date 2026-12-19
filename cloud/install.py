@@ -184,6 +184,7 @@ def main():
     parser.add_argument("action", choices=("install","check"))
     parser.add_argument("--home",type=Path,default=Path.home(),help="prepared cloud home or isolated test home")
     parser.add_argument("--skills-only",action="store_true",help="omit the six full source checkouts")
+    parser.add_argument("--without-uizze",action="store_true",help="explicitly prepare only the 24 GitHub modules in restricted networks")
     args = parser.parse_args()
     require(sys.platform.startswith("linux"), "use a Linux cloud workspace")
     install = args.action == "install"
@@ -196,15 +197,27 @@ def main():
     require(len(db["skills"])==26 and len(db["repos"])==6, "incomplete lock")
     for folder in (data,core,library,data/"repos"):
         require(folder.resolve()==folder, "storage link refused")
-    if install and not library.exists():
+    active = {name:spec for name,spec in db["skills"].items() if "repo" in spec or not args.without_uizze}
+    missing = {}
+    for name,spec in active.items():
+        dest = library/name
+        if dest.exists() or dest.is_symlink():
+            verify(dest,spec)
+        else:
+            missing[name]=spec
+    if install and missing:
         data.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(dir=data) as stage:
             build = Path(stage)/"skills"
-            modules(db,build)
-            build.rename(library)
-    for name,spec in db["skills"].items():
+            modules({"skills":missing},build)
+            if not library.exists():
+                build.rename(library)
+            else:
+                for name in missing:
+                    (build/name).rename(library/name)
+    for name,spec in active.items():
         verify(library/name,spec)
-    print("verified 26 modules",flush=True)
+    print("verified",len(active),"modules",flush=True)
     if not args.skills_only:
         for repo, spec in db["repos"].items():
             try:

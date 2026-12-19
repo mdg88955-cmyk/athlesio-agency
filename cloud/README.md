@@ -22,3 +22,9 @@ Der Installer legt den Einstieg in `~/.agents/skills/athlesio-agency` ab. Dessen
 - Das öffentliche Repository enthält nur den eigenen Skill, Installer, Quellenangaben und Tests. Inhalte Dritter bleiben bei ihren jeweiligen Anbietern. Keine gebündelten Drittdateien oder hochgeladenen Zugangsdaten.
 
 Eine abgeschlossene GitHub-Action ist ein Test in einer temporären Umgebung. Ein dauerhafter Cloud-Arbeitsbereich muss getrennt vorbereitet und für neue Aufgaben ausgewählt werden.
+
+## Eingeschränkte Netze
+
+Wenn die Umgebung Uizze nicht erreichen darf, beschränkt `--without-uizze` sowohl `install` als auch `check` ausdrücklich auf die 24 GitHub-Module. Ein späterer vollständiger Lauf prüft vorhandene Dateien und ergänzt nur fehlende Module. Dieser Modus ersetzt keine Netzwerkfreigabe. Für die Vollprüfung ohne diesen Schalter müssen alle 26 vorhanden sein.
+
+In einem Cloud-Arbeitsbereich mit schreibgeschütztem Home eignet sich beispielsweise `--home /workspace/athlesio-home`. In diesem Fall liegt der Einstieg unter `/workspace/athlesio-home/.agents/skills/athlesio-agency`. Der daraus gestartete Selektor erkennt diesen Speicherort selbst.

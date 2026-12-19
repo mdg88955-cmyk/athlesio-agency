@@ -77,8 +77,9 @@ export async function run([cmd,...a]) {
   check(['reserve','status','finish','checkpoint','resume'].includes(cmd))
   const { DatabaseSync }=await import('node:sqlite')
   const dir='.athlesio', file=dir+'/state.sqlite'
-  if(!existsSync(dir)) mkdirSync(dir,{mode:0o700})
-  check(!lstatSync(dir).isSymbolicLink())
+  mkdirSync(dir,{mode:0o700,recursive:true})
+  const stateDir=lstatSync(dir)
+  check(stateDir.isDirectory() && !stateDir.isSymbolicLink())
   for(const suffix of ['','-journal','-wal','-shm']){
     const s=lstatSync(file+suffix,{throwIfNoEntry:false})
     check(!s || (s.isFile() && s.nlink===1))
