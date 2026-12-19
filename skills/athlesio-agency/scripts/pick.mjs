@@ -1,5 +1,5 @@
 import {homedir} from 'node:os'
-import {join, dirname, resolve} from 'node:path'
+import {join, dirname, resolve, isAbsolute} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {lstatSync} from 'node:fs'
 
@@ -40,7 +40,10 @@ export const routes = {
 const root = dirname(fileURLToPath(import.meta.url))
 const repos = new Set(['notes','project','voice','generate','seo','studio'])
 
-export function pick(needs, home=homedir()) {
+const installedHome=resolve(root,'../../../..')
+const defaultHome=join(installedHome,'.agents/skills/athlesio-agency/scripts')===root?installedHome:homedir()
+
+export function pick(needs, home=defaultHome) {
   if(!Array.isArray(needs) || !needs.length ||
     !needs.every(k=>typeof k==='string' && Object.hasOwn(routes,k))) throw Error('Use known labels only')
   const rows=[]
@@ -57,6 +60,16 @@ export function pick(needs, home=homedir()) {
   return rows
 }
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  try { console.log(JSON.stringify(pick(process.argv.slice(2)))) }
+  try {
+    const labels=process.argv.slice(2)
+    let home=defaultHome
+    if(labels[0]==='--home') {
+      labels.shift()
+      const path=labels.shift()
+      if(!path || !isAbsolute(path))throw Error('Use an absolute home')
+      home=resolve(path)
+    }
+    console.log(JSON.stringify(pick(labels,home)))
+  }
   catch { console.error('Choose a label from references/stack.md'); process.exitCode=1 }
 }

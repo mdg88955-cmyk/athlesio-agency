@@ -164,3 +164,22 @@ test('installed skill selector only loads requested resources and resolves each 
   assert.deepEqual(pick(['motion','react','questions','interview'],dir).map(x=>x.key),['react','interview'])
   for(const bad of ['__proto__','send','../a','constructor','install',''])assert.throws(()=>pick([bad],dir))
 })
+
+test('plan accepts the same resource labels and alternate cloud homes resolve',async t=>{
+  const {dir}=setup(t)
+  for(const [key,[,guide]] of Object.entries(routes)){
+    assert((await run(['plan','auto','-',key])).modules.includes(guide))
+  }
+  assert.deepEqual((await run(['plan','build','apps','ios','tdd'])).modules,['engineering','security','apps','craft'])
+  const {mkdirSync}=await import('node:fs')
+  const mod=join(dir,'.local/share/athlesio/3.0.0/skills/ios-design')
+  const core=join(dir,'.agents/skills/athlesio-agency')
+  mkdirSync(mod,{recursive:true})
+  writeFileSync(join(mod,'SKILL.md'),'fixture')
+  cpSync(skill,core,{recursive:true})
+  for(const args of [[join(core,'scripts/pick.mjs'),'ios'],[join(skill,'scripts/pick.mjs'),'--home',dir,'ios']]){
+    const x=spawnSync(process.execPath,args,{cwd:dir,encoding:'utf8'})
+    assert.equal(x.status,0,x.stderr)
+    assert.equal(JSON.parse(x.stdout)[0].resource,join(mod,'SKILL.md'))
+  }
+})

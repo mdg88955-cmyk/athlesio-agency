@@ -1,3 +1,4 @@
+import {routes as library} from './pick.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, realpathSync, mkdirSync, statSync } from 'node:fs'
 import { resolve, relative, isAbsolute, sep } from 'node:path'
@@ -44,6 +45,7 @@ function fingerprint(path,missingOK=false) {
 }
 const domains = ['ecommerce','websites','apps','games','saas']
 const extras = {
+  ...Object.fromEntries(Object.entries(library).map(([name,[,guide]])=>[name,guide])),
   interview:'clarify', teach:'clarify', handoff:'clarify',
   architecture:'craft', domain:'craft', review:'craft', tdd:'craft',
   browser:'design', mobile:'design', ui:'design', triage:'diagnose', azure:'diagnose',
