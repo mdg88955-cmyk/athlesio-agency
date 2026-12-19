@@ -113,6 +113,7 @@ test('five project briefs select distinct work without loading the catalog',asyn
     for(const ref of p.modules)assert(existsSync(join(skill,'references',ref+'.md')))
   }
   assert.deepEqual((await run(['plan','quick','websites'])).modules,[])
+  assert.deepEqual((await run(['plan','auto','-','video','handoff'])).modules,['media','clarify'])
   assert.deepEqual((await run(['plan','resume','saas','handoff'])).modules,['clarify'])
 })
 test('one preview for overlapping media, uncertain inputs never authorize an action',async()=>{

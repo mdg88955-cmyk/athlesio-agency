@@ -53,6 +53,7 @@ Node 22.20+ with built-in SQLite, tested on Node 24. No npm dependencies in this
 node --test tests/agency.test.mjs
 node skills/athlesio-agency/scripts/agency.mjs route build saas
 node skills/athlesio-agency/scripts/agency.mjs plan full ecommerce video browser
+node skills/athlesio-agency/scripts/agency.mjs plan auto - video handoff
 node skills/athlesio-agency/scripts/agency.mjs economics 3900 1100 31000 12
 ```
 

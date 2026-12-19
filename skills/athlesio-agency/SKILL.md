@@ -14,7 +14,7 @@ Use the user's language (default German), EUR and zero external spend. Reuse ver
 
 `!aa` alone asks for the idea. Otherwise infer scope even without a prefix. **Quick** edits or calculations need only the changed surface and a direct check. **Resume** from verified files and decisions, rerun affected checks. Never skip essential research, safety or tests.
 
-For projects pick one primary guide: [shop](references/ecommerce.md), [site](references/websites.md), [app](references/apps.md), [game](references/games.md), [SaaS](references/saas.md). Add another only for concrete risks. Load these phases on demand:
+Standalone clip, review or handoff? Use just the specialist guides below. For product work pick one guide: [shop](references/ecommerce.md), [site](references/websites.md), [app](references/apps.md), [game](references/games.md), [SaaS](references/saas.md). Add another only for concrete risks. Load these phases on demand:
 
 - Validate — [strategy](references/strategy.md), [product](references/product.md), [finance](references/finance.md). Decide whether a pilot is justified.
 - Design — [UX](references/design.md). Inspect real states.
