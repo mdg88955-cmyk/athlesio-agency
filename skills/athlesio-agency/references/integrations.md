@@ -20,3 +20,7 @@ Plugin Management can discover missing capabilities. Install only within the req
 For skill maintenance use skill-creator or create-skill for structure, skill-installer for reviewed sources and migrate-to-skills only for requested migrations preserving original bodies. Verify discovery via [skills.sh](https://www.skills.sh/docs/faq). Avoid bringing personal settings, histories or workspace paths into the distribution.
 
 For a missing tool, describe the capability first, consult [one source](sources.md) if useful and check the provider’s real permissions. Prefer an already available capability. A link does not grant access. Avoid duplicate installations, CLI downloads and telemetry.
+
+## Availability is per session
+
+Use the host's built-in capabilities when present. For planning use Plan when requested. Use the official Skills Directory or find-skills for discovery, then inspect revisions before adding anything. Use the desktop browser or Computer for approved interaction, Codex Replay for explicitly authorized recordings, and GitHub for revision evidence. A ChatGPT Space can hold private briefs. Safety Settings is only for a separate, explicit account request. Never route a project through family safety controls. Do not silently connect accounts, expand access or start metered calls.

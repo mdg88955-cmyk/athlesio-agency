@@ -57,3 +57,7 @@ GitHub links point to the reviewed revision. [Uizze documentation](https://uizze
 | Source | Method | Dependency or alternative |
 |---|---|---|
 | [find-skills](https://github.com/vercel-labs/skills/blob/97dc068369c333513f644050f39315cb745d73d4/skills/find-skills/SKILL.md) | Missing capability → search by concrete outcome. Check author, version, license and permissions. | Read-only directory search. Use built-in tools if unavailable. |
+
+## Additional installed design resources
+
+[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/04665d8cfaaa4d2ea8e87f759de2cd3a95b3d05f/.claude/skills/ui-ux-pro-max) supplies design decision references. [Uizze](https://uizze.sh/.well-known/skills/index.json) lists ui-taste and ios-design. Use only a specific pattern or review checklist. Hosted reference search requires separate access. The independent skill entry stays compatible with link-only contexts.

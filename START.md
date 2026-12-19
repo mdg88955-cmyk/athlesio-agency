@@ -15,6 +15,8 @@ Mein Projekt:
 
 Wo persönliche Anweisungen verfügbar sind, hinterlege den Verweis auf eine geprüfte Commit-ID anstelle von `main`. Der Projektauftrag genügt. `!aa` startet optional mit einer Idee, `!aa full` umfasst Konzept, Umsetzung, Medien nach Bedarf, Tests und Launch-Paket. In Umgebungen ohne Zugriff muss das Ergebnis auf fehlende Prüfungen hinweisen. Eine GitHub-Adresse allein aktiviert keine Cloud-Ausführung.
 
+Für einen vorbereiteten Linux-Cloud-Arbeitsbereich gibt es die [Cloud-Installation](cloud/README.md). Für reguläre Chats bleibt die Nutzung per Link möglich.
+
 ## Wähle deinen Einstieg
 
 | Bereich | Beispiel für dein Briefing |

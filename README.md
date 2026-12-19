@@ -1,10 +1,10 @@
 # Athlesio Agency Ultra
 
-**Founder OS · v2.0.0 · Deutsch / English**
+**Founder OS · v3.0.0 · Deutsch / English**
 
 Ein Briefing für Onlineshops, Websites, Apps, Spiele und SaaS. Athlesio Agency verbindet Geschäftsmodell, Design, Entwicklung, Wirtschaftlichkeit und Markteinführung. Ein kurzer Auftrag lädt nur die dafür benötigten Anleitungen.
 
-**[Hier starten · Start here](START.md)** · [Skill](skills/athlesio-agency/SKILL.md) · [Kalkblatt-Demo](examples/kalkblatt/) · [Prüfbericht](VERIFICATION.md) · [MIT](LICENSE)
+**[Hier starten · Start here](START.md)** · [Skill](skills/athlesio-agency/SKILL.md) · [Kalkblatt-Demo](examples/kalkblatt/) · [Prüfbericht v2](VERIFICATION.md) · [MIT](LICENSE)
 
 ## Was Ultra auswählt
 
@@ -15,7 +15,9 @@ Ein Briefing für Onlineshops, Websites, Apps, Spiele und SaaS. Athlesio Agency 
 | „Warum steigen die Fehler seit dem Release?“ | Eingrenzung anhand bereinigter Daten, Hypothesen und Prüfschritt |
 | „Übernimm den Projektstand“ | Geänderte Dateien, offene Entscheidungen und gezielte Wiederholung der Tests |
 
-Die [24 Quellen](skills/athlesio-agency/references/sources.md) dienen als Nachweis und für gezielte Vertiefung. Die Arbeitsanleitungen sind eigenständig. Externe Dienste werden weder installiert noch automatisch beauftragt. Die [Kampagnenvorschau](examples/kalkblatt/spot.html) zeigt ein Beispiel ohne externes Rendering.
+[Cloud-Installation](cloud/README.md) · [26 Zusatzskills und sechs Quellcode-Repositories](cloud/sources.lock.json) · [Testläufe](https://github.com/mdg88955-cmyk/athlesio-agency/actions)
+
+Ein Einstieg wählt gezielt aus 32 Ressourcen. Der Kern funktioniert auch ohne komplette Cloud-Bibliothek. Externe Dienste werden separat geprüft. Die [Kampagnenvorschau](examples/kalkblatt/spot.html) zeigt ein Beispiel ohne externes Rendering.
 
 ## Direkt online nutzen
 

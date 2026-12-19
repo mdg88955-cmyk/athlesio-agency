@@ -1,0 +1,35 @@
+name: Cloud installation
+on:
+  push:
+    paths:
+      - 'cloud/**'
+      - 'skills/athlesio-agency/**'
+      - '.github/workflows/stack.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check installer safeguards
+        run: python3 -B cloud/test_install.py
+      - name: Install and verify in an isolated cloud home
+        run: |
+          export HOME="$RUNNER_TEMP/athlesio-home"
+          python3 -B cloud/install.py install
+          python3 -B cloud/install.py check
+          python3 -B cloud/install.py install
+          node "$HOME/.agents/skills/athlesio-agency/scripts/pick.mjs" web seo tdd
+          node --input-type=module - <<'JS'
+          import {pick,routes} from './skills/athlesio-agency/scripts/pick.mjs'
+          import assert from 'node:assert/strict'
+          for(const k of Object.keys(routes))assert.ok(pick([k])[0].resource,k)
+          JS

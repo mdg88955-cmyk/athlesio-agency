@@ -150,3 +150,17 @@ test('reference graph resolves and catalog contains 23 pinned GitHub files and U
   assert.equal(entries.filter(x=>x[2].includes('/blob/') && /\/blob\/[0-9a-f]{40}\//.test(x[2]) && x[2].endsWith('/'+x[1]+'/SKILL.md')).length,23)
   assert(entries.some(x=>x[2]==='https://uizze.sh/'))
 })
+
+import {pick,routes} from '../skills/athlesio-agency/scripts/pick.mjs'
+test('installed skill selector only loads requested resources and resolves each guide',t=>{
+  const {dir}=setup(t)
+  const lock=JSON.parse(readFileSync(new URL('../cloud/sources.lock.json',import.meta.url)))
+  const expected=[...Object.keys(lock.skills),...Object.keys(lock.repos).map(k=>k.split('/')[1])]
+  const rows=Object.keys(routes).flatMap(k=>pick([k],dir))
+  assert.equal(rows.length,32)
+  assert.deepEqual(rows.map(x=>x.module).sort(),expected.sort())
+  assert(rows.every(x=>!x.resource && existsSync(x.guide)))
+  assert.deepEqual(pick(['web','web','tdd','review'],dir).map(x=>x.module),['frontend-design','tdd','code-review'])
+  assert.deepEqual(pick(['motion','react','questions','interview'],dir).map(x=>x.key),['react','interview'])
+  for(const bad of ['__proto__','send','../a','constructor','install',''])assert.throws(()=>pick([bad],dir))
+})

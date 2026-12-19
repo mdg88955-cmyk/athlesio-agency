@@ -1,6 +1,6 @@
 interface:
   display_name: "Athlesio Agency Ultra"
-  short_description: "Fünf Produktbereiche, gezielte Tests und Medien"
+  short_description: "Produkt, Design, Entwicklung und Medien aus einem Briefing"
   default_prompt: "Nutze $athlesio-agency für mein Projekt. Wähle die passenden Arbeitsschritte und prüfe das Ergebnis."
 policy:
   allow_implicit_invocation: true

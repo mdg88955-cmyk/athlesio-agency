@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Install the pinned Athlesio stack in a prepared Linux workspace. No service starts."""
+import argparse
+import concurrent.futures as cf
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.request
+from urllib.parse import quote, urlparse
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / "skills" / "athlesio-agency"
+UI = "https://uizze.sh/.well-known/skills"
+LIMIT = 16 * 1024 * 1024
+SAFE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def relative(s):
+    require(s and "\\" not in s and ":" not in s and "\x00" not in s and
+            all(p not in ("", ".", "..", ".git") for p in s.split("/")), "unsafe path")
+    return PurePosixPath(s)
+
+
+def validate(db):
+    require(db["format"] == 1, "unsupported lock")
+    for repo, item in [*db["repos"].items(), *((x["repo"], x) for x in db["skills"].values() if "repo" in x)]:
+        require(len(repo.split("/")) == 2 and all(SAFE.fullmatch(x) for x in repo.split("/")), "bad repo")
+        require(re.fullmatch("[a-f0-9]{40}", item["rev"]), "bad revision")
+    for name, spec in db["skills"].items():
+        require(SAFE.fullmatch(name) and "SKILL.md" in spec["files"], "bad skill")
+        if "repo" in spec:
+            relative(spec["path"])
+        else:
+            require(spec["site"] == UI, "unknown origin")
+        for path, digest in spec["files"].items():
+            relative(path)
+            require(re.fullmatch("[a-f0-9]{40}" if "repo" in spec else "[a-f0-9]{64}", digest), "bad hash")
+
+
+def digest(data, git):
+    if git:
+        return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
+    return hashlib.sha256(data).hexdigest()
+
+
+def verify(folder, spec):
+    require(folder.is_dir() and not folder.is_symlink(), "invalid module directory")
+    actual = set()
+    for path in folder.rglob("*"):
+        require(not path.is_symlink(), "unexpected link")
+        if path.is_file():
+            key = path.relative_to(folder).as_posix()
+            require(path.stat().st_size <= LIMIT and key in spec["files"], "untracked module file")
+            require(digest(path.read_bytes(), "repo" in spec) == spec["files"][key], "module mismatch")
+            actual.add(key)
+    require(actual == set(spec["files"]), "incomplete module")
+
+
+def get(url):
+    response = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent":"Athlesio-setup/3"}), timeout=45)
+    parts = urlparse(response.url)
+    if parts.scheme != "https" or parts.hostname not in ("codeload.github.com", "raw.githubusercontent.com", "uizze.sh", "uizze.com", "www.uizze.com"):
+        response.close()
+        raise ValueError("unexpected source")
+    return response
+
+
+def write_checked(data, target, expected, git):
+    require(len(data) <= LIMIT and digest(data, git) == expected, "source mismatch")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+
+
+def one_file(entry):
+    url, target, expected, git = entry
+    for attempt in range(3):
+        try:
+            with get(url) as stream:
+                data = stream.read(LIMIT+1)
+            break
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(1+attempt)
+    write_checked(data, target, expected, git)
+
+
+def git_group(key, entries):
+    repo, rev = key
+    pending = dict(entries)
+    # Stream one archive per repository. Never extract paths from the archive itself.
+    if len(pending) >= 5:
+        try:
+            with get(f"https://codeload.github.com/{repo}/tar.gz/{rev}") as r, tarfile.open(fileobj=r, mode="r|gz") as archive:
+                for member in archive:
+                    rel = member.name.partition("/")[2]
+                    if rel not in pending or not member.isfile() or member.size > LIMIT:
+                        continue
+                    target, expected = pending[rel]
+                    data = archive.extractfile(member).read(LIMIT+1)
+                    if digest(data, True) == expected:
+                        write_checked(data, target, expected, True)
+                        del pending[rel]
+                    if not pending:
+                        break
+        except (tarfile.TarError, OSError, EOFError):
+            pass
+    for rel, (target, expected) in pending.items():
+        one_file((f"https://raw.githubusercontent.com/{repo}/{rev}/{quote(rel)}",target,expected,True))
+
+
+def modules(db, target):
+    groups, direct = {}, []
+    for name, spec in db["skills"].items():
+        for path, expected in spec["files"].items():
+            dest = target / name / relative(path)
+            if "repo" in spec:
+                groups.setdefault((spec["repo"], spec["rev"]), {})[spec["path"]+"/"+path] = (dest, expected)
+            else:
+                direct.append((f"{UI}/{name}/{quote(path)}",dest,expected,False))
+    with cf.ThreadPoolExecutor(5) as pool:
+        futures = {pool.submit(git_group, k, v): k[0] for k,v in groups.items()}
+        futures.update({pool.submit(one_file, e): e[1].name for e in direct})
+        failed = []
+        for f in cf.as_completed(futures):
+            if f.exception():
+                failed.append(futures[f]+": "+type(f.exception()).__name__)
+        require(not failed, "failed: "+", ".join(sorted(set(failed))))
+    for name, spec in db["skills"].items():
+        verify(target/name, spec)
+
+
+def git(folder, *args):
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1")
+    return subprocess.run(["git","-c","core.hooksPath=/dev/null","-c","submodule.recurse=false",
+                           "-c","protocol.file.allow=never",*args],cwd=folder,env=env,check=True,
+                          timeout=300,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True).stdout.strip()
+
+
+def checkout(parent, repo, spec, install):
+    dest = parent / repo.split("/")[1]
+    require(not dest.is_symlink(), "unexpected repo link")
+    if not dest.exists() and install:
+        parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=parent) as work:
+            folder = Path(work)/"tree"
+            folder.mkdir()
+            git(folder, "init", "-q")
+            git(folder, "fetch", "--no-tags", "--depth=1", "https://github.com/"+repo+".git", spec["rev"])
+            git(folder, "checkout", "-q", "--detach", spec["rev"])
+            require((folder/"README.md").is_file(), "missing repository documentation")
+            folder.rename(dest)
+    require(dest.is_dir() and (dest/".git").is_dir() and (dest/"README.md").is_file(), "missing source")
+    require(git(dest,"rev-parse","HEAD") == spec["rev"], "repo revision mismatch")
+    require(not git(dest,"status","--porcelain","--untracked-files=no"),"source changed")
+
+
+def same_tree(left, right):
+    def manifest(root):
+        items = {}
+        for file in root.rglob("*"):
+            require(not file.is_symlink(), "link in core")
+            if file.is_file():
+                items[file.relative_to(root)] = digest(file.read_bytes(),False)
+        return items
+    return manifest(left) == manifest(right)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("install","check"))
+    parser.add_argument("--home",type=Path,default=Path.home(),help="prepared cloud home or isolated test home")
+    parser.add_argument("--skills-only",action="store_true",help="omit the six full source checkouts")
+    args = parser.parse_args()
+    require(sys.platform.startswith("linux"), "use a Linux cloud workspace")
+    install = args.action == "install"
+    root = args.home.resolve()
+    data = root/".local/share/athlesio/3.0.0"
+    core = root/".agents/skills/athlesio-agency"
+    library = data/"skills"
+    db = json.loads((ROOT/"cloud/sources.lock.json").read_text())
+    validate(db)
+    require(len(db["skills"])==26 and len(db["repos"])==6, "incomplete lock")
+    for folder in (data,core,library,data/"repos"):
+        require(folder.resolve()==folder, "storage link refused")
+    if install and not library.exists():
+        data.mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=data) as stage:
+            build = Path(stage)/"skills"
+            modules(db,build)
+            build.rename(library)
+    for name,spec in db["skills"].items():
+        verify(library/name,spec)
+    print("verified 26 modules",flush=True)
+    if not args.skills_only:
+        for repo, spec in db["repos"].items():
+            try:
+                checkout(data/"repos",repo,spec,install)
+            except Exception as exc:
+                raise ValueError(repo+" source check failed: "+type(exc).__name__) from None
+            print("verified",repo,spec["rev"][:8],flush=True)
+    if install and not core.exists():
+        core.parent.mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=core.parent) as stage:
+            build = Path(stage)/"athlesio-agency"
+            shutil.copytree(SKILL,build,symlinks=True)
+            require(same_tree(SKILL,build),"invalid core")
+            build.rename(core)
+    require(core.is_dir() and same_tree(SKILL,core), "core missing or changed; existing files preserved")
+    print("verified athlesio-agency 3.0.0; no provider activated")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as err:
+        print(str(err) if isinstance(err, ValueError) else type(err).__name__,file=sys.stderr)
+        sys.exit(1)
