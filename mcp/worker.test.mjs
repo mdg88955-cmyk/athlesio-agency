@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {generateKeyPairSync,sign} from 'node:crypto'
+import {readFileSync} from 'node:fs'
 import {execute} from '../api/mcp.js'
 
 const {privateKey,publicKey}=generateKeyPairSync('ed25519')
@@ -64,4 +65,13 @@ test('only signed read-only operations reach the five cloud tools',async()=>{
   }
   assert.equal((await rpc(msg('tools/call',{name:'publish',arguments:{}}))).error.code,-32602)
   assert.equal((await execute(req(msg('resources/write')),env,now)).status,400)
+})
+
+test('production builds run all tests and expose no repository root',()=>{
+  const cfg=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url),'utf8'))
+  assert.equal(cfg.outputDirectory,'public')
+  assert.deepEqual(cfg.git.deploymentEnabled,{'**':false,main:true})
+  assert.ok(cfg.buildCommand.includes('node --test mcp/test.mjs tests/agency.test.mjs'))
+  assert.ok(cfg.buildCommand.includes('&& node mcp/benchmark.mjs'))
+  assert.equal(cfg.functions['api/mcp.js'].includeFiles,'skills/athlesio-agency/references/*.md')
 })
