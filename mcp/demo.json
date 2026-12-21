@@ -1,0 +1,17 @@
+{
+  "domain": "ecommerce",
+  "scope": "full",
+  "needs": [
+    "web",
+    "tdd"
+  ],
+  "scenario": {
+    "priceCents": 4900,
+    "variableCents": 1900,
+    "fixedCents": 60000,
+    "volume": 30
+  },
+  "verified": [
+    "evidence"
+  ]
+}

@@ -1,0 +1,41 @@
+name: Ultra Agency MCP
+on:
+  push:
+    paths:
+      - 'mcp/**'
+      - '.codex/**'
+      - 'skills/athlesio-agency/**'
+      - '.github/workflows/ultra-agency.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate agent registration
+        run: |
+          python3 - <<'PY'
+          import tomllib, pathlib
+          agent = tomllib.loads(pathlib.Path(".codex/agents/ultra-agency.toml").read_text())
+          assert agent["name"] == "ultra-agency" and agent["description"] and agent["developer_instructions"]
+          server = tomllib.loads(pathlib.Path(".codex/config.toml").read_text())["mcp_servers"]["ultra_agency"]
+          assert server["command"] == "node" and server["args"] == ["mcp/server.mjs"]
+          assert pathlib.Path(server["args"][0]).is_file()
+          PY
+      - name: Offline tests and agent demonstration
+        run: |
+          node --test mcp/test.mjs
+          node mcp/agent.mjs < mcp/demo.json
+      - name: Official SDK interoperability over stdio and Streamable HTTP
+        run: |
+          npm install --prefix mcp --ignore-scripts --no-save --no-audit --no-fund --no-package-lock @modelcontextprotocol/sdk@1.32.3
+          node mcp/sdk-check.mjs
