@@ -1,0 +1,32 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node --test mcp/test.mjs && node mcp/benchmark.mjs",
+  "outputDirectory": "public",
+  "regions": [
+    "fra1"
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
+  "functions": {
+    "api/mcp.js": {
+      "includeFiles": "skills/athlesio-agency/references/*.md",
+      "maxDuration": 10
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/health",
+      "destination": "/api/mcp"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    }
+  ]
+}

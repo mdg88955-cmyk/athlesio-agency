@@ -1,3 +1,4 @@
+import './worker.test.mjs'
 import './stack.test.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'

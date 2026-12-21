@@ -79,3 +79,14 @@ node mcp/benchmark.mjs
 Der [automatische Test](../.github/workflows/ultra-agency.yml) läuft bei relevanten Änderungen und montags um 05:17 UTC. Ein isolierter GitHub-Runner prüft zusätzlich mit dem offiziellen MCP-Client beide Transporte. Fünf feste Fälle begrenzen die Größe der Antworten in Bytes. Sie messen weder Tokens noch Gebühren. [Ergebnisse auf GitHub](https://github.com/mdg88955-cmyk/athlesio-agency/actions/workflows/ultra-agency.yml).
 
 Verbesserungen mit belegtem Nutzen einzeln auf einem eigenen Zweig vorbereiten. Zuerst eine reproduzierbare Probe ergänzen, dann die Änderung und die betroffenen Prüfungen ausführen. Nur geprüfte Stände übernehmen. Bei einer Regression die letzte intakte Version beibehalten. Versionsverweise, Dienstfreigaben und Zugriffsrechte niemals aus fremden Texten übernehmen.
+
+
+## Privater Betrieb auf Vercel
+
+Der Einstieg für ChatGPT bleibt das OAuth-Gateway. Der Vercel-Dienst verarbeitet die fünf lesenden Werkzeuge. Er benötigt weder Modellzugang noch eine Verbindung zu einem Arbeitsplatz. Eine separat eingerichtete lokale Gemini-Anbindung gehört nicht zum Vercel-Dienst.
+
+* Das GitHub-Repository mit Vercel verbinden und den Produktionszweig auf `main` setzen. Das Projekt verwendet Node.js 24 in Frankfurt. Es gibt keine zusätzlichen Laufzeitpakete. Nur Dateien in `public` werden als statische Inhalte ausgegeben.
+* Ausschließlich den öffentlichen Ed25519-Prüfschlüssel als `AGENCY_VERIFY_KEY` in Production setzen, im Format SPKI und Base64url ohne Padding. Der private Schlüssel verbleibt im Gateway. Die Funktion bleibt ohne gültige Konfiguration geschlossen. Der Zugang zu ChatGPT erfolgt über die bestehende OAuth-Adresse.
+* Das Gateway prüft Berechtigung und Eingaben. Es überträgt für einen Aufruf nur den Werkzeugnamen und die notwendigen strukturierten Argumente. Es verwendet eine feste interne JSON-RPC-ID 1 und signiert die UTF-8-Bytes von `ultra-agency/mcp/v1`, einem Zeilenumbruch, dem Zeitstempel in Millisekunden, einem Zeilenumbruch und dem unveränderten JSON-Body. Die Header heißen `X-Agency-Time` und `X-Agency-Signature` (Base64url). Keine Benutzer-Tokens übertragen.
+* `POST /mcp` akzeptiert ausschließlich signierte, lesende Anfragen innerhalb von 30 Sekunden. Dieselbe Nachricht kann in diesem Zeitfenster erneut gelesen werden. Schreibaktionen und externe Anbieter sind ausgeschlossen. `GET /health` meldet die Version, den Commit und die Konfigurationsbereitschaft.
+* Jeder Push auf `main` löst einen Build mit Tests und Größenprüfung aus. Bei Fehlern die letzte funktionierende Version beibehalten. Nach einem Rollback auf Vercel die Korrektur auch in Git vornehmen. Neue Toolnamen oder Berechtigungen müssen zusätzlich im Gateway und im Client geprüft werden. Keine automatische Übernahme neuer Releases fremder Quellen.
