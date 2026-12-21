@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "node --test mcp/test.mjs && node mcp/benchmark.mjs",
+  "buildCommand": "node --test mcp/test.mjs tests/agency.test.mjs && node mcp/benchmark.mjs",
   "outputDirectory": "public",
   "regions": [
     "fra1"
