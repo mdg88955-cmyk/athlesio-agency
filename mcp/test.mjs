@@ -1,3 +1,4 @@
+import './stack.test.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
@@ -79,7 +80,9 @@ test('JSON-RPC handles negotiation, invalid frames and redaction',()=>{
   assert.equal(request('initialize',{}).error.code,-32602)
   assert.equal(request('initialize',{protocolVersion:'future',capabilities:{},clientInfo:{name:'demo',version:'1'}}).result.protocolVersion,'2025-11-25')
   assert.equal(handle('{"jsonrpc":"2.0","method":"notifications/initialized"}',state),undefined)
-  assert.equal(request('tools/list').result.tools.length,4)
+  assert.equal(request('tools/list').result.tools.length,5)
+  const need=request('tools/call',{name:'agency_stack',arguments:{focus:'web',target:'vercel_preview',vercelState:'ERROR'}})
+  assert.equal(JSON.parse(need.result.content[0].text).next,'review_failure')
   assert.equal(request('unknown').error.code,-32601)
   assert.equal(request('tools/call',{name:'publish'}).error.code,-32602)
   const err=request('tools/call',{name:'agency_guide',arguments:{guide:'do-not-echo'}})
@@ -120,6 +123,12 @@ test('HTTP loopback checks origin, method, framing, version and size',async t=>{
 test('agent demo over stdio prioritizes blockers and handles bad briefs',async()=>{
   const report=await run(demo)
   assert.equal(report.next,'working_slice')
+  assert.equal(report.work.stackFocus,'storefront')
+  const selected=await run({...demo,stack:{focus:'web',target:'vercel_preview',vercelState:'ERROR'}})
+  assert.equal(selected.stack.next,'review_failure')
+  assert.equal(selected.next,'review_failure')
+  assert.equal(selected.stack.releaseAuthorized,false)
+  await assert.rejects(run({...demo,stack:{focus:'web',url:'https://invalid.example'}}))
   assert.equal(report.economics.resultCents,30000)
   assert.equal(report.review.releaseAuthorized,false)
   assert.equal((await run({...demo,scenario:{...demo.scenario,priceCents:0}})).next,'revise_unit_economics')

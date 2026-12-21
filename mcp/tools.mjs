@@ -1,8 +1,9 @@
+import {stackTool,stack,stackFocus} from './stack.mjs'
 import { readFileSync } from 'node:fs'
 import { plan, economics } from '../skills/athlesio-agency/scripts/agency.mjs'
 import { routes, pick } from '../skills/athlesio-agency/scripts/pick.mjs'
 
-export const version = '1.0.0'
+export const version = '1.1.0'
 const domains = {
   ecommerce: ['Testprodukt → Warenkorb → Testkauf', 'Doppelte Bestätigung erzeugt höchstens eine Bestellung.', 'test_order_completed'],
   websites: ['Einstieg → Angebot → primäre Aktion', 'Tastatur, schmale Ansicht und ungültige Eingabe prüfen.', 'primary_action_completed'],
@@ -30,6 +31,7 @@ const definition = (name,description,properties,required=Object.keys(properties)
   annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}
 })
 export const tools = [
+  stackTool,
   definition('agency_brief','Plan a scoped deliverable. Use only a domain, scope and optional specialist labels. No customer data.',{
     domain,scope:choice(Object.keys(phases)),
     needs:{type:'array',items:choice(Object.keys(routes)),maxItems:8}
@@ -54,6 +56,7 @@ function valid(s,x){
     Object.keys(x).every(k=>Object.hasOwn(s.properties,k)&&valid(s.properties[k],x[k]))
 }
 export function call(name,args){
+  if(name===stackTool.name)return stack(args)
   const tool=tools.find(t=>t.name===name)
   if(!tool||!valid(tool.inputSchema,args))throw Error('Invalid tool or arguments')
   if(name==='agency_guide'){
@@ -77,7 +80,8 @@ export function call(name,args){
   }
   const chosen=needs.length?pick(needs,libraryHome):[]
   const {modules,outputs}=plan(scope,domain,...chosen.map(r=>r.key))
-  return {domain,scope,steps:phases[scope],guides:modules,outputs,
+  const focus=stackFocus(domain,scope)
+  return {domain,scope,...(focus?{stackFocus:focus}:{}),steps:phases[scope],guides:modules,outputs,
     specialists:chosen.map(({key,module,resource,checkAccess})=>({key,module,sourcePresent:!!resource,checkAccess})),
     ...(!['quick','resume'].includes(scope)?{pilot:{flow,negativeTest,metric}}:{}),externalActions:[]}
 }

@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
 import { record, version } from './tools.mjs'
 
 export async function run(brief){
-  if(!record(brief)||Object.keys(brief).some(k=>!['domain','scope','needs','scenario','verified'].includes(k)))
+  if(!record(brief)||Object.keys(brief).some(k=>!['domain','scope','needs','scenario','verified','stack'].includes(k)))
     throw Error('Invalid brief')
   const {domain,scope='build',needs=[],scenario,verified=[]}=brief
   const child=spawn(process.execPath,[fileURLToPath(new URL('./server.mjs',import.meta.url))],
@@ -31,12 +31,17 @@ export async function run(brief){
     send({method:'notifications/initialized'})
     const work=await tool('agency_brief',{scope,domain,needs})
     const result={work}
+    if(Object.hasOwn(brief,'stack')){
+      if(!record(brief.stack))throw Error('Invalid stack options')
+      result.stack=await tool('agency_stack',{focus:work.stackFocus,...brief.stack})
+    }
     if(scenario!==undefined)result.economics=await tool('agency_economics',scenario)
     if(['full','launch','audit'].includes(scope)||Object.hasOwn(brief,'verified'))
       result.review=await tool('agency_check',{domain,verified})
     if(result.economics?.contributionCents<=0)result.next='revise_unit_economics'
     else if(result.economics?.resultCents<0)result.next='validate_break_even_volume'
-    else result.next=result.review?.next??work.steps[0]
+    else if(result.stack&&result.stack.next!=='request_approval')result.next=result.stack.next
+    else result.next=result.review?.next??result.stack?.next??work.steps[0]
     return result
   }finally{clearTimeout(timeout);child.stdin.end();child.kill()}
 }

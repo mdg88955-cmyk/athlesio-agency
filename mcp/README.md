@@ -1,6 +1,6 @@
-# Ultra Agency MCP · 1.0.0
+# Ultra Agency MCP · 1.1.0
 
-**Ein Agent und vier Werkzeuge für Athlesio Agency Ultra 3.0.0.** Für einen schnellen Entwurf genügt der [bestehende Online-Einstieg](../START.md). Der MCP-Server läuft im vertrauenswürdigen Cloud-Projekt mit Node.js 24. Er benötigt keine Laufzeitpakete, Datenbank oder API-Schlüssel.
+**Ein Agent und fünf Werkzeuge für Athlesio Agency Ultra 3.0.0.** Für einen schnellen Entwurf genügt der [bestehende Online-Einstieg](../START.md). Der MCP-Server läuft im vertrauenswürdigen Cloud-Projekt mit Node.js 24. Er benötigt keine Laufzeitpakete, Datenbank oder API-Schlüssel.
 
 ## In Codex starten
 
@@ -23,17 +23,51 @@ node mcp/agent.mjs < mcp/demo.json
 | `agency_brief` | `domain`, `scope`, optional bis zu acht `needs` | Schritte, Leitfäden, Fachmodule, Pilot und Gegenprobe je nach Umfang |
 | `agency_guide` | `guide`, optional `page` ab 0 | Höchstens 2.400 Zeichen aus einer mitgelieferten Anleitung |
 | `agency_economics` | `priceCents`, `variableCents`, `fixedCents`, `volume` | Deckungsbeitrag, Ergebnis und Gewinnschwelle, bei fehlendem positivem Deckungsbeitrag `null` |
+| `agency_stack` | `focus`, optional `target`, `upstreamSha`, `verified`, `vercelState` | Referenz, Test, fehlende Nachweise und nächster Prüfschritt |
 | `agency_check` | `domain`, `verified` | Fehlende Nachweise und nächster Prüfschritt, keine externe Aktion |
 
-Projektbereiche sind `ecommerce`, `websites`, `apps`, `games` und `saas`. Wähle `quick`, `validate`, `design`, `build`, `audit`, `growth`, `launch`, `resume` oder `full`. Die [32 Kürzel](../skills/athlesio-agency/references/stack.md) stehen auch in `tools/list`. Quellen werden nur auf Vorhandensein geprüft. Ein vorhandener Quellcode belegt keinen laufenden Dienst. Der optionale Speicherort der Cloud-Bibliothek ist über `ATHLESIO_HOME` einstellbar. Ohne Erweiterungen bleiben die Leitfäden verfügbar.
+Projektbereiche sind `ecommerce`, `websites`, `apps`, `games` und `saas`. Wähle `quick`, `validate`, `design`, `build`, `audit`, `growth`, `launch`, `resume` oder `full`. Die [32 Kürzel](../skills/athlesio-agency/references/stack.md) stehen auch in `tools/list`. Für die 32 bisherigen Kürzel wird nur das Vorhandensein der Ressourcen geprüft. Ein vorhandener Quellcode belegt keinen laufenden Dienst. Der optionale Speicherort der Cloud-Bibliothek ist über `ATHLESIO_HOME` einstellbar. Ohne Erweiterungen bleiben die Leitfäden verfügbar.
 
 Der Begleiter kombiniert die Eingabe für `agency_brief` mit optionalen Feldern `scenario` und `verified`. Er priorisiert einen unzureichenden Deckungsbeitrag und danach einen Verlust im Szenario. `verified` enthält nur belegte Schritte aus `evidence`, `working_slice`, `core_test`, `failure_test`, `privacy`, `measurement` und `rollback`. Die Liste ist eine Eingabe des aufrufenden Systems. Der Server sieht die Arbeitsergebnisse selbst nicht.
+
+## GitHub und Vercel prüfen
+
+`agency_brief` empfiehlt bei Bedarf einen `stackFocus`. Rufe `agency_stack` bei einer konkreten Auswahl oder Prüfung einmal auf. Für `quick` und `resume` gibt es keine automatische Zusatzabfrage. Das Werkzeug arbeitet offline. Es vergleicht den vom Aufrufer angegebenen öffentlichen Commit mit einer festen Referenz und liefert einen passenden Test. Es installiert keine Pakete und lädt keinen fremden Code.
+
+Der Begleiter akzeptiert dafür optional das Feld `stack`. Beispiel mit simuliertem Status aus einer Testumgebung
+
+```json
+{"domain":"websites","scope":"build","stack":{"focus":"web","target":"vercel_preview","vercelState":"BUILDING"}}
+```
+
+Das ergibt `next=wait`. Eine zweite Bereitstellung wird nicht ausgelöst.
+
+* Für `github` entfällt der Vercel-Zugriff. Für `vercel_preview` und `vercel_production` verbindet der Benutzer den [offiziellen Vercel-MCP](https://vercel.com/docs/agent-resources/vercel-mcp) über OAuth im selben Client. Anmeldeinformationen bleiben dort.
+* Das aufrufende System ordnet die Bereitstellung dem beauftragten Team, Projekt, Commit und Ziel zu. Nur falls nötig die lesenden Werkzeuge `list_teams`, `list_projects`, `list_deployments` und `get_deployment` verwenden. Ausschließlich den Zustand als `vercelState` weitergeben. Bei unklarer Zuordnung, veraltetem Stand oder fehlender Verbindung gilt `UNKNOWN`. IDs, private Commitwerte, URLs, Logs und Zugriffsschlüssel bleiben außerhalb von Ultra Agency.
+* `BUILDING`, `QUEUED` und `INITIALIZING` bedeuten warten. `ERROR` oder `CANCELED` erfordern eine Prüfung. `READY` bestätigt allein den gemeldeten Buildzustand. Die [Vorschau](https://vercel.com/docs/deployment-protection) und die Produktionsdomain werden getrennt bewertet.
+* `upstreamSha` enthält ausschließlich die 40 Zeichen des öffentlichen Referenz-Commits. Abweichungen sperren die Übernahme. Setze `verified` nur für belegte Kontrollen aus dem jeweiligen Schema. Ohne Nachweise bleiben alle offenen Punkte sichtbar. Auch bei vollständigen Nachweisen bleibt `releaseAuthorized` immer `false`.
+
+### Referenzen vom 21. Dezember 2026
+
+| Fokus | Geprüfte Quelle | Release |
+|---|---|---|
+| `storefront` | [Shopify/hydrogen](https://github.com/Shopify/hydrogen/blob/00c94dd0eed769623a5d07e137a3b37ceeab907f/README.md) | `@shopify/hydrogen@2026.10.5` |
+| `web` | [vercel/next.js](https://github.com/vercel/next.js/blob/975316f40fa35190800c810527eeeeba42f09310/readme.md) | `v16.5.3` |
+| `ai` | [vercel/ai](https://github.com/vercel/ai/blob/f97890ae8107dd40dc5f5c5131c7ce76431cfcaf/packages/ai/README.md) | `ai@7.1.16` |
+| `builds` | [vercel/turborepo](https://github.com/vercel/turborepo/blob/c58d85d31bcfc5c44b32492063e8c0490c184dfd/README.md) | `v2.11.17` |
+| `browser` | [puppeteer/puppeteer](https://github.com/puppeteer/puppeteer/blob/9160eb9947b9021cf76b9ae97f220ea633fe7bde/README.md) | `puppeteer-core-v26.3.0` |
+| `accessibility` | [dequelabs/axe-core](https://github.com/dequelabs/axe-core/blob/c3f48c6357ceafa6677492091adbf89a72cad527/README.md) | `v4.14.1` |
+| `mobile` | [expo/expo](https://github.com/expo/expo/blob/d290ead79ae86b1a7af4fb698ab3bf74e2c1aa74/README.md) | `expo@59.0.5` |
+| `game3d` | [pmndrs/react-three-fiber](https://github.com/pmndrs/react-three-fiber/blob/d74622ea8ed717f7212d7e19d65ff3e325508389/readme.md) | `v9.8.2` |
+| `security` | [OWASP/ASVS](https://github.com/OWASP/ASVS/blob/5cf9b032440be53ce345ab3c130fda46ba1ce7a2/README.md) | `v5.0.0_release` |
+
+Beim Zusammenstellen wurden die offiziellen Repositories, Releases, Commit-Signaturen und verlinkten Dokumentationsdateien geprüft. Diese Momentaufnahme ersetzt keine aktuelle Prüfung von Wartungsstatus, Sicherheitshinweisen, Lizenzen und tatsächlich verwendeten Abhängigkeiten.
 
 ## Transport und Grenzen
 
 - **stdio** startet mit `node mcp/server.mjs` aus dem Projektstamm. Für andere Arbeitsverzeichnisse den absoluten Pfad zur Datei verwenden. Beenden der Sitzung beendet den Prozess.
 - **Streamable HTTP** startet optional mit `node mcp/server.mjs --http` nur auf `http://127.0.0.1:8787/mcp`. Zustandslose POST-Anfragen mit JSON-Antworten, kein SSE-Abonnement. Maximal 32 KiB pro Nachricht. Keine öffentliche Freigabe. Ein externer Anschluss erfordert einen separat geschützten Zugang und eine kompatible [ChatGPT-Verbindung](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt-beta).
-- Keine freien Dateipfade, Shell-Befehle, externen URLs oder Zugangsdaten als Eingaben. Die vier Werkzeuge lesen ausschließlich erlaubte Informationen, versenden keine Daten an Drittanbieter und verändern keinen Projektzustand. Maßgeblich bleiben die [Freigaberegeln](../skills/athlesio-agency/references/security.md).
+- Keine freien Dateipfade, Shell-Befehle, externen URLs oder Zugangsdaten als Eingaben. Die fünf Werkzeuge lesen ausschließlich erlaubte Informationen, versenden keine Daten an Drittanbieter und verändern keinen Projektzustand. Maßgeblich bleiben die [Freigaberegeln](../skills/athlesio-agency/references/security.md).
 
 ## Qualität und Updates
 

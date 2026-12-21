@@ -14,7 +14,7 @@ async function verify(transport){
     assert.equal(c.getServerVersion().name,'ultra-agency-mcp')
     await c.ping()
     const {tools}=await c.listTools()
-    assert.equal(tools.length,4)
+    assert.equal(tools.length,5)
     for(const t of tools)assert.equal(t.annotations.readOnlyHint,true)
     const invoke=async(name,args)=>{
       const r=await c.callTool({name,arguments:args})
@@ -24,11 +24,14 @@ async function verify(transport){
     const w=await invoke('agency_brief',{domain:'saas',scope:'design'})
     assert.ok((await invoke('agency_guide',{guide:w.guides[0]})).text.length)
     assert.equal((await invoke('agency_check',{domain:'saas',verified:[]})).releaseAuthorized,false)
+    const gate=await invoke('agency_stack',{focus:'web',target:'vercel_preview',vercelState:'BUILDING'})
+    assert.equal(gate.next,'wait')
+    assert.equal(gate.releaseAuthorized,false)
     const p=await invoke('agency_economics',{priceCents:100,variableCents:25,fixedCents:151,volume:3})
     assert.equal(p.breakEven,3)
     const bad=await c.callTool({name:'agency_guide',arguments:{guide:'../README'}})
     assert.equal(bad.isError,true)
-    console.log(transport.constructor.name+' OK · 4 tools + invalid input')
+    console.log(transport.constructor.name+' OK · 5 tools + invalid input')
   }finally{await c.close()}
 }
 await verify(new StdioClientTransport({command:process.execPath,args:[fileURLToPath(new URL('./server.mjs',import.meta.url))]}))
