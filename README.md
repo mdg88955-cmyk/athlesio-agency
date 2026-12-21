@@ -6,6 +6,8 @@ Ein Briefing für Onlineshops, Websites, Apps, Spiele und SaaS. Athlesio Agency 
 
 **[Hier starten · Start here](START.md)** · [Skill](skills/athlesio-agency/SKILL.md) · [Kalkblatt-Demo](examples/kalkblatt/) · [Prüfbericht v2](VERIFICATION.md) · [MIT](LICENSE)
 
+**[Ultra Agency MCP · Agent, Werkzeuge und Demo](mcp/README.md)** · [Automatische Prüfung](https://github.com/mdg88955-cmyk/athlesio-agency/actions/workflows/ultra-agency.yml)
+
 ## Was Ultra auswählt
 
 | Auftrag | Ergebnis |

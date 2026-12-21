@@ -19,6 +19,8 @@ const phases = {
 phases.full = ['validate','design','build','audit','growth','launch'].flatMap(k=>phases[k])
 const guides = [...new Set([...Object.keys(domains), ...plan('full','-').modules,
   ...Object.values(routes).map(r=>r[1]), 'stack'])]
+// The prepared cloud image keeps optional resources outside the checkout.
+const libraryHome=process.env.ATHLESIO_HOME || (import.meta.url.startsWith('file:///workspace/athlesio-agency/')?'/workspace/athlesio-home':undefined)
 const choice = values=>({type:'string',enum:values})
 const num = (maximum=999999999999)=>({type:'integer',minimum:0,maximum})
 const domain = choice(Object.keys(domains))
@@ -73,7 +75,7 @@ export function call(name,args){
     return {domain,basis:'caller_reported',missing,next:missing[0]??'request_approval',
       ...(missing.includes('failure_test')?{negativeTest}:{}),releaseAuthorized:false}
   }
-  const chosen=needs.length?pick(needs,process.env.ATHLESIO_HOME):[]
+  const chosen=needs.length?pick(needs,libraryHome):[]
   const {modules,outputs}=plan(scope,domain,...chosen.map(r=>r.key))
   return {domain,scope,steps:phases[scope],guides:modules,outputs,
     specialists:chosen.map(({key,module,resource,checkAccess})=>({key,module,sourcePresent:!!resource,checkAccess})),

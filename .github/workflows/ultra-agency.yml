@@ -7,6 +7,8 @@ on:
       - 'skills/athlesio-agency/**'
       - '.github/workflows/ultra-agency.yml'
   pull_request:
+  schedule:
+    - cron: '17 5 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +37,7 @@ jobs:
         run: |
           node --test mcp/test.mjs
           node mcp/agent.mjs < mcp/demo.json
+          node mcp/benchmark.mjs >> "$GITHUB_STEP_SUMMARY"
       - name: Official SDK interoperability over stdio and Streamable HTTP
         run: |
           npm install --prefix mcp --ignore-scripts --no-save --no-audit --no-fund --no-package-lock @modelcontextprotocol/sdk@1.32.3
