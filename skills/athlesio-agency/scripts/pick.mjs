@@ -35,7 +35,23 @@ export const routes = {
  "voice": ["VoiceStudio", "media", "ElevenLabs"],
  "generate": ["Open-Generative-AI", "media"],
  "seo": ["open-seo", "growth"],
- "studio": ["open-higgsfield", "media", "Higgsfield"]
+ "studio": ["open-higgsfield", "media", "Higgsfield"],
+ "mengto": ["design-library","visual-library","Inspect the chosen design pattern","packs"],
+ "scenario": ["media-library","visual-library","Offline storyboard or approved provider","packs"],
+ "apple": ["apple-ui","interaction","Apple platform and reduced motion","packs"],
+ "marketing": ["marketing-library","campaigns","Consent and evidence","packs"],
+ "gamefeel": ["game-development","interaction","Playable build","packs"],
+ "efficiency": ["research-efficiency","research","Research scope and budget","packs"],
+ "reports": ["company-research","simulation","Dated public data only","packs"],
+ "signals": ["signal-review","simulation","Synthetic data only","packs"],
+ "geometry": ["GNM","geometry","Synthetic mesh only","repos"],
+ "cleanroom": ["craft-anything","cleanroom","Authorized inputs only","repos"],
+ "swiftbuild": ["xtool","build-tools","Swift SDK and build host","repos"],
+ "gemini": ["gemini-cli","build-tools","Existing approved access and zero spend","repos"],
+ "desktop": ["NOCA","desktop","Isolated synthetic fixture","repos"],
+ "openvoice": ["OpenVoice","speech","Voice rights and supported language","repos"],
+ "backtest": ["freqtrade","simulation","Offline simulation only","repos"],
+ "legacy": ["create-react-app","build-tools","Existing project migration only","repos"]
 }
 const root = dirname(fileURLToPath(import.meta.url))
 const repos = new Set(['notes','project','voice','generate','seo','studio'])
@@ -50,8 +66,8 @@ export function pick(needs, home=defaultHome) {
   for(const key of new Set(needs)) {
     if((key==='questions' && needs.includes('interview')) ||
        (key==='motion' && needs.includes('react'))) continue
-    const [module,guide,capability]=routes[key]
-    const path=join(home,'.local/share/athlesio/3.0.0', repos.has(key)?'repos':'skills',module,repos.has(key)?'README.md':'SKILL.md')
+    const [module,guide,capability,kind=repos.has(key)?'repos':'skills']=routes[key]
+    const path=join(home,'.local/share/athlesio/3.0.0', kind,module,kind==='skills'?'SKILL.md':'README.md')
     const row={key,module,guide:join(root,'../references',guide+'.md')}
     if(lstatSync(path,{throwIfNoEntry:false})?.isFile())row.resource=path
     if(capability)row.checkAccess=capability

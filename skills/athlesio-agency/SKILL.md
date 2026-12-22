@@ -3,7 +3,7 @@ name: athlesio-agency
 description: Plan, design, build, review or launch shops, sites, apps, games and SaaS, including media, fixes and handoffs. Für Projektaufträge von der Idee bis zum getesteten Produkt, auch !aa und !aa full.
 license: MIT
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # Athlesio Agency Ultra
@@ -23,7 +23,7 @@ Standalone work uses only the relevant specialist. For products choose one: [sho
 - Audit — QA plus the area at risk. Launch — QA, growth and measurement against the actual artifact.
 - Complete brief or `!aa full` — run all phases progressively. Deliver concept, working files, economics, tests and launch kit. Limit weak evidence to a pilot. Create useful media when feasible within permissions.
 
-As needed: [clarify, teach or hand off](references/clarify.md), [architecture, TDD, review](references/craft.md), [triage, Azure](references/diagnose.md), [images, animation, video](references/media.md), [providers](references/integrations.md), [skill discovery](references/sources.md). For installed modules, specific providers or combined workflows use [the cloud selector](references/stack.md). Never preload catalogs.
+As needed: [clarify, teach or hand off](references/clarify.md), [architecture, TDD, review](references/craft.md), [triage, Azure](references/diagnose.md), [images, animation, video](references/media.md), [providers](references/integrations.md), [skill discovery](references/sources.md). For installed modules, specific providers or combined workflows use [the cloud selector](references/stack.md). For specific needs choose the relevant guide for [interaction or game feel](references/interaction.md), [art and motion](references/visual-library.md), [speech](references/speech.md), [campaign test](references/campaigns.md), [research and efficiency](references/research.md), [offline simulation](references/simulation.md) or [specialist workflow](references/stack.md). Never preload catalogs.
 
 ## Boundaries
 

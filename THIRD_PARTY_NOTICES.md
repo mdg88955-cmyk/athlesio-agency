@@ -6,4 +6,6 @@ See the [integration guide](skills/athlesio-agency/references/integrations.md) f
 
 The [Ultra catalog](skills/athlesio-agency/references/sources.md) links to upstream instructions for attribution and capability checks. These remain subject to their own terms. No provider, paid service or telemetry is bundled.
 
-The [cloud installer](cloud/README.md) retrieves upstream resources on explicit setup. The lock lists their origins and immutable revisions or content identifiers. Their terms, attribution and notices still apply. The six separate source checkouts are not published under this repository's license. Do not redistribute a prepared environment without checking all applicable rights.
+The [cloud installer](cloud/README.md) retrieves upstream resources on explicit setup. The lock lists their origins and immutable revisions or content identifiers. Their terms, attribution and notices still apply. The separate source checkouts and reference collections are not published under this repository's license. Do not redistribute a prepared environment without checking all applicable rights.
+
+The [additional index](cloud/extensions.lock.json) contains repository and file identifiers. The guide collections are fetched only in a prepared cloud home. Review upstream rights before use, particularly when a project has no identified license. Data access, trading, remote control and voice use are outside this installation.

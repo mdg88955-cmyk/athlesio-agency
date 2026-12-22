@@ -13,6 +13,18 @@ Use the smallest relevant method. The cloud bundle stores specialist files outsi
 | Engineering | architecture, boundaries, tdd, review, incident, azure | A failure case and a tested interface. Show cause separately from mitigation |
 | Media | image, avatar, video, motion, render, assets, components, react | One suitable engine, cleared assets, timing and one inspected preview |
 | Delivery | notes, project, voice, generate, seo, studio, discover | Start from the chosen repository's README. Confirm the runtime and rights before setup |
+| [Motion and assets](visual-library.md) | mengto, scenario | Choose one visual technique or media recipe |
+| [Interaction](interaction.md) | apple, gamefeel | Check input, timing, interruption and accessibility |
+| [Campaign](campaigns.md) | marketing | One measured experiment |
+| [Research](research.md) | efficiency | Verify evidence and cost before expanding |
+| [Offline analysis](simulation.md) | reports, signals, backtest | Public evidence or synthetic fixtures, no accounts or orders |
+| [Geometry](geometry.md) | geometry | Synthetic mesh and pose checks |
+| [Independent specification](cleanroom.md) | cleanroom | Authorized public behavior and original implementation |
+| [Build and migration](build-tools.md) | swiftbuild, gemini, legacy | Verify the existing toolchain before use |
+| [Desktop](desktop.md) | desktop | Isolated dry run only |
+| [Speech](speech.md) | openvoice | Permission and language check before synthesis |
+
+For a collection, request one bundled guide with optional public keywords if the available agency_guide schema supports topic. For example, use guide interaction and topic game feel. Open just one matching file at its pinned revision. If the running server has an older schema use the included guide directly. Installed collections keep each document under its original relative path beside the selected README. The catalog searches file names, never chat content.
 
 **Example.** A mobile checkout regression needs browser + tdd, then ios only for a platform-specific failure. For a launch video, choose motion for HTML or react for an existing React timeline. If a render or upload lacks approval, provide the browser preview. For a site audit select web + seo, record measured problems and propose one change before requesting external metrics.
 

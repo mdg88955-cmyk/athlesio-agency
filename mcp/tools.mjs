@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { plan, economics } from '../skills/athlesio-agency/scripts/agency.mjs'
 import { routes, pick } from '../skills/athlesio-agency/scripts/pick.mjs'
 
-export const version = '1.1.0'
+export const version = '1.2.0'
 const domains = {
   ecommerce: ['Testprodukt → Warenkorb → Testkauf', 'Doppelte Bestätigung erzeugt höchstens eine Bestellung.', 'test_order_completed'],
   websites: ['Einstieg → Angebot → primäre Aktion', 'Tastatur, schmale Ansicht und ungültige Eingabe prüfen.', 'primary_action_completed'],
@@ -36,8 +36,9 @@ export const tools = [
     domain,scope:choice(Object.keys(phases)),
     needs:{type:'array',items:choice(Object.keys(routes)),maxItems:8}
   },['domain','scope']),
-  definition('agency_guide','Read one bounded, bundled guide. Follow nextPage only when relevant.',{
-    guide:choice(guides),page:num(99)
+  definition('agency_guide','Read a bundled guide. Optional topic filters its collections to three pinned skill links. Use public keywords only.',{
+    guide:choice(guides),page:num(99),
+    topic:{type:'string',minLength:2,maxLength:56,pattern:'^[a-zA-Z0-9]+(?:[ -][a-zA-Z0-9]+){0,7}$'}
   },['guide']),
   definition('agency_economics','Estimate contribution, break-even units and result in integer cents for one period.',{
     priceCents:num(),variableCents:num(),fixedCents:num(),volume:num()
@@ -49,23 +50,45 @@ export const tools = [
 export const record = x=>x!==null && typeof x==='object' && !Array.isArray(x)
 function valid(s,x){
   if(s.type==='integer')return Number.isSafeInteger(x)&&x>=s.minimum&&x<=s.maximum
-  if(s.type==='string')return s.enum.includes(x)
+  if(s.type==='string')return s.enum?s.enum.includes(x):typeof x==='string'&&x.length>=s.minLength&&x.length<=s.maxLength&&new RegExp(s.pattern).test(x)
   if(s.type==='array')return Array.isArray(x)&&x.length<=s.maxItems&&
     (!s.uniqueItems||new Set(x).size===x.length)&&x.every(y=>valid(s.items,y))
   return s.type==='object'&&record(x)&&s.required.every(k=>Object.hasOwn(x,k))&&
     Object.keys(x).every(k=>Object.hasOwn(s.properties,k)&&valid(s.properties[k],x[k]))
+}
+// Read the lock once for an explicit topic. Return metadata only.
+let library
+function matches(guide, topic){
+  library ??= JSON.parse(readFileSync(new URL('../cloud/extensions.lock.json',import.meta.url),'utf8')).packs
+  const words=[...new Set(topic.toLowerCase().split(/[ -]+/))]
+  const results=[]
+  for(const [key,[pack,section,,kind]] of Object.entries(routes)){
+    if(kind!=='packs'||section!==guide)continue
+    const {repo,rev,files}=library[pack]
+    for(const path of Object.keys(files)){
+      if(!path.endsWith('/SKILL.md'))continue
+      const label=path.split('/').at(-2)
+      const slug=label.toLowerCase()
+      const tokens=slug.split('-')
+      if(!words.every(w=>tokens.includes(w)))continue
+      const score=slug===words.join('-')?0:tokens.length
+      results.push({score,key,label,url:'https://github.com/'+repo+'/blob/'+rev+'/'+path})
+    }
+  }
+  results.sort((a,b)=>a.score-b.score||a.url.localeCompare(b.url,'en'))
+  return results.slice(0,3).map(({score,...result})=>result)
 }
 export function call(name,args){
   if(name===stackTool.name)return stack(args)
   const tool=tools.find(t=>t.name===name)
   if(!tool||!valid(tool.inputSchema,args))throw Error('Invalid tool or arguments')
   if(name==='agency_guide'){
-    const {guide,page=0}=args
+    const {guide,page=0,topic}=args
     const url=new URL('../skills/athlesio-agency/references/'+guide+'.md',import.meta.url)
     const chars=Array.from(readFileSync(url,'utf8'))
     const start=page*2400
     if(start>=chars.length)throw Error('No such page')
-    return {guide,page,text:chars.slice(start,start+2400).join(''),nextPage:start+2400<chars.length?page+1:null}
+    return {guide,page,...(topic&&page===0?{matches:matches(guide,topic)}:{}),text:chars.slice(start,start+2400).join(''),nextPage:start+2400<chars.length?page+1:null}
   }
   if(name==='agency_economics'){
     const {priceCents,variableCents,fixedCents,volume}=args

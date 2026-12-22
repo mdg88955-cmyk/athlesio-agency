@@ -14,9 +14,9 @@ const demo=JSON.parse(readFileSync(new URL('./demo.json',import.meta.url)))
 const schema=n=>tools.find(t=>t.name===n).inputSchema.properties
 const brief=args=>call('agency_brief',args)
 const check=args=>call('agency_check',args)
-test('5 domains, 9 scopes and 32 resources use only bundled references',()=>{
+test('5 domains, 9 scopes and 48 resources use only bundled references',()=>{
   const {domain,scope,needs}=schema('agency_brief')
-  assert.deepEqual([domain.enum.length,scope.enum.length,needs.items.enum.length],[5,9,32])
+  assert.deepEqual([domain.enum.length,scope.enum.length,needs.items.enum.length],[5,9,48])
   for(const name of domain.enum){
     for(const mode of scope.enum){
       const w=brief({domain:name,scope:mode})
@@ -138,4 +138,26 @@ test('agent demo over stdio prioritizes blockers and handles bad briefs',async()
   assert.equal(quick.review,undefined)
   await assert.rejects(run({domain:'bad'}))
   await assert.rejects(run({...demo,extra:true}))
+})
+
+test('library lookup is bounded, pinned, read-only and optional',()=>{
+  const select=(guide,topic)=>call('agency_guide',{guide,topic})
+  for(const [guide,topic,key] of [
+    ['visual-library','animation systems','mengto'],['visual-library','scenario sprite animation','scenario'],
+    ['campaigns','marketing ideas','marketing'],['campaigns','marketing psychology','marketing'],
+    ['interaction','apple design','apple'],['interaction','game feel','gamefeel'],
+    ['simulation','company snapshot','reports'],['simulation','trading signal','signals'],
+    ['research','context budget','efficiency'],['research','deep research','efficiency']
+  ]){
+    const reply=select(guide,topic)
+    assert.equal(reply.matches[0].key,key)
+    assert.equal(reply.matches[0].label,topic.replaceAll(' ','-'))
+    assert.match(reply.matches[0].url,/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/blob\/[0-9a-f]{40}\/.*\/SKILL\.md$/)
+    assert.ok(reply.matches.length<=3 && Buffer.byteLength(JSON.stringify(reply))<4096)
+  }
+  assert.equal(select('visual-library','animation').matches.length,3)
+  assert.deepEqual(select('interaction','missing-label-test').matches,[])
+  assert.equal(call('agency_guide',{guide:'research'}).matches,undefined)
+  for(const topic of ['../project','a','git@host','https://invalid','a'.repeat(57),{},[],true,null])
+    assert.throws(()=>select('interaction',topic))
 })

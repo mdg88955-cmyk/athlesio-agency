@@ -1,6 +1,6 @@
 # Ultra Agency MCP · 1.1.0
 
-**Ein Agent und fünf Werkzeuge für Athlesio Agency Ultra 3.0.0.** Für einen schnellen Entwurf genügt der [bestehende Online-Einstieg](../START.md). Der MCP-Server läuft im vertrauenswürdigen Cloud-Projekt mit Node.js 24. Er benötigt keine Laufzeitpakete, Datenbank oder API-Schlüssel.
+**Ein Agent und fünf Werkzeuge für Athlesio Agency Ultra 3.1.0.** Für einen schnellen Entwurf genügt der [bestehende Online-Einstieg](../START.md). Der MCP-Server läuft im vertrauenswürdigen Cloud-Projekt mit Node.js 24. Er benötigt keine Laufzeitpakete, Datenbank oder API-Schlüssel.
 
 ## In Codex starten
 
@@ -26,7 +26,9 @@ node mcp/agent.mjs < mcp/demo.json
 | `agency_stack` | `focus`, optional `target`, `upstreamSha`, `verified`, `vercelState` | Referenz, Test, fehlende Nachweise und nächster Prüfschritt |
 | `agency_check` | `domain`, `verified` | Fehlende Nachweise und nächster Prüfschritt, keine externe Aktion |
 
-Projektbereiche sind `ecommerce`, `websites`, `apps`, `games` und `saas`. Wähle `quick`, `validate`, `design`, `build`, `audit`, `growth`, `launch`, `resume` oder `full`. Die [32 Kürzel](../skills/athlesio-agency/references/stack.md) stehen auch in `tools/list`. Für die 32 bisherigen Kürzel wird nur das Vorhandensein der Ressourcen geprüft. Ein vorhandener Quellcode belegt keinen laufenden Dienst. Der optionale Speicherort der Cloud-Bibliothek ist über `ATHLESIO_HOME` einstellbar. Ohne Erweiterungen bleiben die Leitfäden verfügbar.
+Projektbereiche sind `ecommerce`, `websites`, `apps`, `games` und `saas`. Wähle `quick`, `validate`, `design`, `build`, `audit`, `growth`, `launch`, `resume` oder `full`. Die [48 Kürzel](../skills/athlesio-agency/references/stack.md) stehen auch in `tools/list`. Für die 48 Kürzel wird nur das Vorhandensein der Ressourcen geprüft. Ein vorhandener Quellcode belegt keinen laufenden Dienst. Der optionale Speicherort der Cloud-Bibliothek ist über `ATHLESIO_HOME` einstellbar. Ohne Erweiterungen bleiben die Leitfäden verfügbar.
+
+`agency_guide` akzeptiert optional `topic` mit bis zu acht öffentlichen Suchwörtern. Beispiel `{"guide":"interaction","topic":"game feel"}`. Die erste Seite enthält höchstens drei Treffer mit Versionslinks aus dem passenden Fachgebiet. Es gibt keine Netzabfrage und keine Ausführung von Fremdcode. Ohne Suchwort bleibt das Antwortformat unverändert. Separate Gateways mit einem älteren Schema benötigen eine eigene Aktualisierung.
 
 Der Begleiter kombiniert die Eingabe für `agency_brief` mit optionalen Feldern `scenario` und `verified`. Er priorisiert einen unzureichenden Deckungsbeitrag und danach einen Verlust im Szenario. `verified` enthält nur belegte Schritte aus `evidence`, `working_slice`, `core_test`, `failure_test`, `privacy`, `measurement` und `rollback`. Die Liste ist eine Eingabe des aufrufenden Systems. Der Server sieht die Arbeitsergebnisse selbst nicht.
 

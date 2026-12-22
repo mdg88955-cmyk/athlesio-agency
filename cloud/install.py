@@ -50,6 +50,64 @@ def validate(db):
             require(re.fullmatch("[a-f0-9]{40}" if "repo" in spec else "[a-f0-9]{64}", digest), "bad hash")
 
 
+def validate_extensions(ext, db):
+    require(ext["format"] == 1, "unsupported extension lock")
+    packs = ext["packs"]
+    require(len(packs) == 8 and len(ext["repos"]) == 8, "incomplete extensions")
+    validate({"format": 1, "repos": ext["repos"], "skills": {}})
+    names = {name.casefold() for name in db["skills"]}
+    for repo, spec in [*db["repos"].items(), *ext["repos"].items()]:
+        name = repo.split("/")[1].casefold()
+        require(name not in names, "duplicate resource")
+        names.add(name)
+        if repo in ext["repos"]:
+            require(spec["sparse"] and all(all(SAFE.fullmatch(part) for part in relative(p).parts)
+                                           for p in spec["sparse"]), "unsafe source selection")
+    count = 0
+    for name, spec in packs.items():
+        require(SAFE.fullmatch(name) and name.casefold() not in names, "duplicate or invalid collection")
+        names.add(name.casefold())
+        validate({"format": 1, "repos": {spec["repo"]: spec}, "skills": {}})
+        require("README.md" in spec["files"] and len(spec["files"]) > 1, "missing catalog")
+        seen = set()
+        for path, digest_id in spec["files"].items():
+            parts = relative(path).parts
+            require(all(SAFE.fullmatch(part) for part in parts) and
+                    (path == "README.md" or (len(parts) >= 3 and parts[-1] == "SKILL.md")) and
+                    path.casefold() not in seen and re.fullmatch("[a-f0-9]{40}", digest_id),
+                    "invalid document")
+            seen.add(path.casefold())
+            count += path != "README.md"
+    require(count == 692, "incomplete guide collection")
+
+
+def collections(packs, target, install):
+    # No package managers, hooks, nested installs, auth or agent discovery.
+    missing = {}
+    for name, spec in packs.items():
+        dest = target / name
+        if dest.exists() or dest.is_symlink() or not install:
+            verify(dest, spec)
+        else:
+            missing[name] = spec
+    if not missing:
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as stage:
+        with cf.ThreadPoolExecutor(3) as pool:
+            jobs = []
+            for name, spec in missing.items():
+                entries = [(p, (Path(stage)/name/relative(p), sha)) for p, sha in spec["files"].items()]
+                jobs.append(pool.submit(git_group, (spec["repo"], spec["rev"]), entries))
+            for job in jobs:
+                job.result()
+        for name, spec in missing.items():
+            verify(Path(stage)/name, spec)
+        target.mkdir(exist_ok=True)
+        for name in missing:
+            (Path(stage)/name).rename(target/name)
+
+
 def digest(data, git):
     if git:
         return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
@@ -159,11 +217,22 @@ def checkout(parent, repo, spec, install):
             folder = Path(work)/"tree"
             folder.mkdir()
             git(folder, "init", "-q")
-            git(folder, "fetch", "--no-tags", "--depth=1", "https://github.com/"+repo+".git", spec["rev"])
+            selected = spec.get("sparse", [])
+            git(folder, "remote", "add", "origin", "https://github.com/"+repo+".git")
+            if selected:
+                git(folder, "sparse-checkout", "set", "--cone", "--", *selected)
+                git(folder, "config", "remote.origin.promisor", "true")
+                git(folder, "config", "remote.origin.partialclonefilter", "blob:none")
+            options = ["--filter=blob:none"] if selected else []
+            git(folder, "fetch", "--no-tags", "--depth=1", *options, "origin", spec["rev"])
             git(folder, "checkout", "-q", "--detach", spec["rev"])
             require((folder/"README.md").is_file(), "missing repository documentation")
             folder.rename(dest)
     require(dest.is_dir() and (dest/".git").is_dir() and (dest/"README.md").is_file(), "missing source")
+    require(not (dest/".git").is_symlink() and not (dest/"README.md").is_symlink(), "linked source")
+    for path in spec.get("sparse", []):
+        selection = dest / relative(path)
+        require(selection.resolve() == selection and selection.is_dir(), "missing source selection")
     require(git(dest,"rev-parse","HEAD") == spec["rev"], "repo revision mismatch")
     require(not git(dest,"status","--porcelain","--untracked-files=no"),"source changed")
 
@@ -183,8 +252,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("install","check"))
     parser.add_argument("--home",type=Path,default=Path.home(),help="prepared cloud home or isolated test home")
-    parser.add_argument("--skills-only",action="store_true",help="omit the six full source checkouts")
-    parser.add_argument("--without-uizze",action="store_true",help="explicitly prepare only the 24 GitHub modules in restricted networks")
+    parser.add_argument("--skills-only",action="store_true",help="omit source checkouts, keep guide collections")
+    parser.add_argument("--without-uizze",action="store_true",help="explicitly prepare the GitHub subset in restricted networks")
     args = parser.parse_args()
     require(sys.platform.startswith("linux"), "use a Linux cloud workspace")
     install = args.action == "install"
@@ -194,8 +263,10 @@ def main():
     library = data/"skills"
     db = json.loads((ROOT/"cloud/sources.lock.json").read_text())
     validate(db)
+    ext = json.loads((ROOT/"cloud/extensions.lock.json").read_text())
+    validate_extensions(ext, db)
     require(len(db["skills"])==26 and len(db["repos"])==6, "incomplete lock")
-    for folder in (data,core,library,data/"repos"):
+    for folder in (data,core,library,data/"repos",data/"packs"):
         require(folder.resolve()==folder, "storage link refused")
     active = {name:spec for name,spec in db["skills"].items() if "repo" in spec or not args.without_uizze}
     missing = {}
@@ -218,8 +289,10 @@ def main():
     for name,spec in active.items():
         verify(library/name,spec)
     print("verified",len(active),"modules",flush=True)
+    collections(ext["packs"], data/"packs", install)
+    print("verified 8 reference collections (692 guides)", flush=True)
     if not args.skills_only:
-        for repo, spec in db["repos"].items():
+        for repo, spec in {**db["repos"], **ext["repos"]}.items():
             try:
                 checkout(data/"repos",repo,spec,install)
             except Exception as exc:
@@ -233,7 +306,7 @@ def main():
             require(same_tree(SKILL,build),"invalid core")
             build.rename(core)
     require(core.is_dir() and same_tree(SKILL,core), "core missing or changed; existing files preserved")
-    print("verified athlesio-agency 3.0.0; no provider activated")
+    print("verified athlesio-agency 3.1.0; no provider activated")
 
 
 if __name__ == "__main__":

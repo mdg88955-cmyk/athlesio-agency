@@ -1,6 +1,6 @@
 # Athlesio Agency Ultra
 
-**Founder OS · v3.0.0 · Deutsch / English**
+**Founder OS · v3.1.0 · Deutsch / English**
 
 Ein Briefing für Onlineshops, Websites, Apps, Spiele und SaaS. Athlesio Agency verbindet Geschäftsmodell, Design, Entwicklung, Wirtschaftlichkeit und Markteinführung. Ein kurzer Auftrag lädt nur die dafür benötigten Anleitungen.
 
@@ -17,9 +17,9 @@ Ein Briefing für Onlineshops, Websites, Apps, Spiele und SaaS. Athlesio Agency 
 | „Warum steigen die Fehler seit dem Release?“ | Eingrenzung anhand bereinigter Daten, Hypothesen und Prüfschritt |
 | „Übernimm den Projektstand“ | Geänderte Dateien, offene Entscheidungen und gezielte Wiederholung der Tests |
 
-[Cloud-Installation](cloud/README.md) · [26 Zusatzskills und sechs Quellcode-Repositories](cloud/sources.lock.json) · [Testläufe](https://github.com/mdg88955-cmyk/athlesio-agency/actions)
+[Cloud-Installation](cloud/README.md) · [26 Module und sechs Repositories](cloud/sources.lock.json) · [692 Fachanleitungen und acht weitere Quellprojekte](cloud/extensions.lock.json) · [Testläufe](https://github.com/mdg88955-cmyk/athlesio-agency/actions)
 
-Ein Einstieg wählt gezielt aus 32 Ressourcen. Der Kern funktioniert auch ohne komplette Cloud-Bibliothek. Externe Dienste werden separat geprüft. Die [Kampagnenvorschau](examples/kalkblatt/spot.html) zeigt ein Beispiel ohne externes Rendering.
+Ein Einstieg wählt gezielt aus 48 Bereichen. Der Kern funktioniert auch ohne komplette Cloud-Bibliothek. Externe Dienste werden separat geprüft. Die [Kampagnenvorschau](examples/kalkblatt/spot.html) zeigt ein Beispiel ohne externes Rendering.
 
 ## Direkt online nutzen
 

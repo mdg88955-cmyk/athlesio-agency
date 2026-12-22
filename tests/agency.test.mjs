@@ -155,9 +155,10 @@ import {pick,routes} from '../skills/athlesio-agency/scripts/pick.mjs'
 test('installed skill selector only loads requested resources and resolves each guide',t=>{
   const {dir}=setup(t)
   const lock=JSON.parse(readFileSync(new URL('../cloud/sources.lock.json',import.meta.url)))
-  const expected=[...Object.keys(lock.skills),...Object.keys(lock.repos).map(k=>k.split('/')[1])]
+  const ext=JSON.parse(readFileSync(new URL('../cloud/extensions.lock.json',import.meta.url)))
+  const expected=[...Object.keys(lock.skills),...Object.keys(ext.packs),...Object.keys({...lock.repos,...ext.repos}).map(k=>k.split('/')[1])]
   const rows=Object.keys(routes).flatMap(k=>pick([k],dir))
-  assert.equal(rows.length,32)
+  assert.equal(rows.length,48)
   assert.deepEqual(rows.map(x=>x.module).sort(),expected.sort())
   assert(rows.every(x=>!x.resource && existsSync(x.guide)))
   assert.deepEqual(pick(['web','web','tdd','review'],dir).map(x=>x.module),['frontend-design','tdd','code-review'])
@@ -182,4 +183,18 @@ test('plan accepts the same resource labels and alternate cloud homes resolve',a
     assert.equal(x.status,0,x.stderr)
     assert.equal(JSON.parse(x.stdout)[0].resource,join(mod,'SKILL.md'))
   }
+})
+
+test('guide collections stay outside discovery and resolve via the installed home',async t=>{
+  const {dir}=setup(t)
+  const {mkdirSync}=await import('node:fs')
+  const folder=join(dir,'.local/share/athlesio/3.0.0/packs/game-development')
+  mkdirSync(folder,{recursive:true})
+  const file=join(folder,'README.md')
+  writeFileSync(file,'inert fixture')
+  assert.equal(pick(['gamefeel'],dir)[0].resource,file)
+  assert.equal(pick(['apple'],dir)[0].resource,undefined)
+  const result=await run(['plan','quick','games','openvoice','desktop','backtest','signals'])
+  assert.deepEqual(result.outputs,['check-consent-or-use-type','isolated-dry-run','offline-scenario-only'])
+  assert.deepEqual(result.externalActions,[])
 })

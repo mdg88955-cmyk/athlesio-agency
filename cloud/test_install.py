@@ -20,6 +20,42 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             i.validate(db)
 
+    def test_extension_inventory(self):
+        db = json.loads((i.ROOT/"cloud/sources.lock.json").read_text())
+        ext = json.loads((i.ROOT/"cloud/extensions.lock.json").read_text())
+        i.validate_extensions(ext, db)
+        for key in ["../bad/SKILL.md", "other/unsafe/install.py", ".git/x/SKILL.md", "x/y/SKILL.md"]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                spec = json.loads(json.dumps(ext))
+                files = spec["packs"]["apple-ui"]["files"]
+                files[key] = files.pop(next(p for p in files if p != "README.md")) if key != "x/y/SKILL.md" else "0"*39
+                i.validate_extensions(spec, db)
+        for bad in [["--help"], [".."], [], ["src/../other"]]:
+            with self.assertRaises(ValueError):
+                ext["repos"]["google/GNM"]["sparse"] = bad
+                i.validate_extensions(ext, db)
+
+    def test_collections_are_inert_and_idempotent(self):
+        content = b"example"
+        spec = {"repo":"test/docs", "rev":"a"*40, "files":{"skills/demo/SKILL.md":i.digest(content, True)}}
+        packs = {"demo":spec}
+        def fetch(key, entries):
+            for _, (target, sha) in entries:
+                i.write_checked(content, target, sha, True)
+        with tempfile.TemporaryDirectory() as parent:
+            target = Path(parent)/"packs"
+            with patch.object(i, "git_group", side_effect=ValueError("offline")), self.assertRaises(ValueError):
+                i.collections(packs, target, True)
+            self.assertFalse(target.exists())
+            with patch.object(i, "git_group", side_effect=fetch) as download:
+                for install in (True, False, True):
+                    i.collections(packs, target, install)
+                self.assertEqual(download.call_count, 1)
+                (target/"demo"/"extra.py").write_text("extra")
+                with self.assertRaises(ValueError):
+                    i.collections(packs, target, True)
+                self.assertEqual(download.call_count, 1)
+
     def test_tamper(self):
         with tempfile.TemporaryDirectory() as parent:
             root=Path(parent)
@@ -48,7 +84,7 @@ class Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as parent:
             requests=[]
             command=["install","install","--home",parent,"--skills-only"]
-            with patch.object(i,"modules",side_effect=synthetic),patch.object(i,"verify"):
+            with patch.object(i,"modules",side_effect=synthetic), patch.object(i,"verify"), patch.object(i,"collections"):
                 for options in (["--without-uizze"], [], []):
                     with patch("sys.argv",command+options):
                         i.main()

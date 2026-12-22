@@ -15,7 +15,7 @@
   },
   "functions": {
     "api/mcp.js": {
-      "includeFiles": "skills/athlesio-agency/references/*.md",
+      "includeFiles": "{skills/athlesio-agency/references/*.md,cloud/extensions.lock.json}",
       "maxDuration": 10
     }
   },

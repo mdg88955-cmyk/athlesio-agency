@@ -60,6 +60,10 @@ export function plan(scope, domain, ...needs) {
   for (const n of needs) {
     modules.add(extras[n])
     if(extras[n]==='media') outputs.add(n==='image'?'original-artwork':'seekable-preview')
+    if(n==='openvoice') outputs.add('check-consent-or-use-type')
+    if(extras[n]==='simulation') outputs.add('offline-scenario-only')
+    if(n==='desktop') outputs.add('isolated-dry-run')
+    if(n==='efficiency') outputs.add('evidence-and-cost-check')
     if(n==='avatar') outputs.add('check-consent-or-use-type')
     if(n==='azure') outputs.add('redacted-offline-diagnosis')
     if(n==='provider') outputs.add('draft-only')
