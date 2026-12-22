@@ -6,7 +6,7 @@ Nur für eine dafür vorgesehene Linux-Cloud-Umgebung mit Python 3.10+, Git und 
 
 Die [Erweiterungsliste](extensions.lock.json) fixiert acht weitere auf ausgewählte Quellverzeichnisse begrenzte Git-Checkouts und acht Sammlungen mit 692 SKILL.md-Dateien. Die Sammlungen liegen als inaktive Textreferenzen unter `~/.local/share/athlesio/3.0.0/packs`. Der bestehende Datenpfad bleibt erhalten. Der Installer prüft jede Datei einschließlich der acht README-Dateien. Er führt keine Anweisungen aus den Dokumenten aus. Zusätzliche Skripte und Anhänge der Sammlungen gehören nicht zum Lieferumfang.
 
-Für ein Upgrade den neuen Core zunächst in einem separaten, leeren Cloud-Home prüfen und erst nach erfolgreicher Abnahme dorthin wechseln. Vorhandene Installationen werden nicht überschrieben. Ein Verweis auf die geprüfte Skill-Version genügt für die neuen integrierten Leitfäden. Die Suchfunktion im MCP benötigt lediglich das Quellenverzeichnis aus dem Repository.
+Für ein Upgrade den neuen Core zunächst in einem separaten, leeren Cloud-Home prüfen und erst nach erfolgreicher Abnahme dorthin wechseln. Vorhandene Installationen werden nicht überschrieben. Ein Verweis auf die geprüfte Skill-Version genügt für die neuen integrierten Leitfäden. Die Suche im MCP liest bei der ersten Anfrage mit Suchbegriff nur die Versionsliste aus `cloud/extensions.lock.json`. Ihr Inhalt wird weder als ausführbare Anleitung noch als öffentliches Dateiverzeichnis bereitgestellt.
 
 ## Einrichten
 

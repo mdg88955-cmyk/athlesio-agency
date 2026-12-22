@@ -49,6 +49,10 @@ test('only signed read-only operations reach the five cloud tools',async()=>{
   const tools=(await rpc(sample)).result.tools
   assert.equal(tools.length,5)
   assert.ok(tools.every(t=>t.annotations.readOnlyHint && !t.annotations.openWorldHint))
+  const search=await rpc(msg('tools/call',{name:'agency_guide',arguments:{guide:'interaction',topic:'game feel'}}))
+  const result=JSON.parse(search.result.content[0].text)
+  assert.equal(result.matches[0].label,'game-feel')
+  assert.equal(result.matches[0].key,'gamefeel')
   const inputs={
     agency_stack:{focus:'web',target:'vercel_preview',vercelState:'READY'},
     agency_brief:{domain:'websites',scope:'quick'},
@@ -73,5 +77,5 @@ test('production builds run all tests and expose no repository root',()=>{
   assert.deepEqual(cfg.git.deploymentEnabled,{'**':false,main:true})
   assert.ok(cfg.buildCommand.includes('node --test mcp/test.mjs tests/agency.test.mjs'))
   assert.ok(cfg.buildCommand.includes('&& node mcp/benchmark.mjs'))
-  assert.equal(cfg.functions['api/mcp.js'].includeFiles,'skills/athlesio-agency/references/*.md')
+  assert.equal(cfg.functions['api/mcp.js'].includeFiles,'{skills/athlesio-agency/references/*.md,cloud/extensions.lock.json}')
 })
