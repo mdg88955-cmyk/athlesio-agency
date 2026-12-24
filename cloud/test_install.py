@@ -35,6 +35,21 @@ class Tests(unittest.TestCase):
                 ext["repos"]["google/GNM"]["sparse"] = bad
                 i.validate_extensions(ext, db)
 
+    def test_ecc_scope(self):
+        db = json.loads((i.ROOT/"cloud/sources.lock.json").read_text())
+        for bad in ["scripts/install.md","hooks/test.md","commands/tool.js","agents/x/y.md",
+                    "rules/x/../test.md","rules/common/other.md","skills/configure-ecc/install.sh"]:
+            ext = json.loads((i.ROOT/"cloud/extensions.lock.json").read_text())
+            pack = ext["packs"]["research-efficiency"]
+            files = pack["files"]
+            files[bad] = files.pop("skills/context-budget/SKILL.md")
+            with self.subTest(path=bad), self.assertRaises(ValueError):
+                i.validate_extensions(ext, db)
+        ext = json.loads((i.ROOT/"cloud/extensions.lock.json").read_text())
+        ext["packs"]["research-efficiency"]["rev"]="a"*40
+        with self.assertRaises(ValueError):
+            i.validate_extensions(ext, db)
+
     def test_collections_are_inert_and_idempotent(self):
         content = b"example"
         spec = {"repo":"test/docs", "rev":"a"*40, "files":{"skills/demo/SKILL.md":i.digest(content, True)}}

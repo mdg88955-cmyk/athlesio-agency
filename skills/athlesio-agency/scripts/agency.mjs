@@ -1,3 +1,4 @@
+import {eccPlan} from './ecc.mjs'
 import {routes as library} from './pick.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, realpathSync, mkdirSync, statSync } from 'node:fs'
@@ -68,7 +69,7 @@ export function plan(scope, domain, ...needs) {
     if(n==='azure') outputs.add('redacted-offline-diagnosis')
     if(n==='provider') outputs.add('draft-only')
   }
-  return {mode:scope,modules:[...modules],outputs:[...outputs],externalActions:[]}
+  return {mode:scope,...eccPlan(domain,scope,needs),modules:[...modules],outputs:[...outputs],externalActions:[]}
 }
 export async function run([cmd,...a]) {
   if(cmd==='plan') return plan(...a)

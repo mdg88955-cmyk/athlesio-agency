@@ -1,12 +1,16 @@
 # Athlesio Agency Ultra
 
-**Founder OS · v3.1.0 · Deutsch / English**
+**Founder OS · v3.2.0 · Deutsch / English**
 
 Ein Briefing für Onlineshops, Websites, Apps, Spiele und SaaS. Athlesio Agency verbindet Geschäftsmodell, Design, Entwicklung, Wirtschaftlichkeit und Markteinführung. Ein kurzer Auftrag lädt nur die dafür benötigten Anleitungen.
 
 **[Hier starten · Start here](START.md)** · [Skill](skills/athlesio-agency/SKILL.md) · [Kalkblatt-Demo](examples/kalkblatt/) · [Prüfbericht v2](VERIFICATION.md) · [MIT](LICENSE)
 
 **[Ultra Agency MCP · Agent, Werkzeuge und Demo](mcp/README.md)** · [Automatische Prüfung](https://github.com/mdg88955-cmyk/athlesio-agency/actions/workflows/ultra-agency.yml)
+
+## ECC als Fachbibliothek
+
+Athlesio wählt bei größeren Aufträgen eine Methode, eine Prüfrolle und einen konkreten Test aus. Einfache Fragen überspringen den Katalog. Die [Auswahlhilfe](skills/athlesio-agency/references/ecc.md) erklärt die Suche. Der [festgelegte Quellenstand](cloud/extensions.lock.json) umfasst 326 ECC-Skills, 72 Rollen, 121 Regeln, 99 Befehlsbeschreibungen und drei Arbeitskontexte. Drei auf offensive Prüfungen oder personenbezogene Recherche ausgerichtete Module sind ausgenommen. Es laufen keine fremden Hooks, Agenten, Befehle oder Hintergrunddienste.
 
 ## Was Ultra auswählt
 
@@ -17,7 +21,7 @@ Ein Briefing für Onlineshops, Websites, Apps, Spiele und SaaS. Athlesio Agency 
 | „Warum steigen die Fehler seit dem Release?“ | Eingrenzung anhand bereinigter Daten, Hypothesen und Prüfschritt |
 | „Übernimm den Projektstand“ | Geänderte Dateien, offene Entscheidungen und gezielte Wiederholung der Tests |
 
-[Cloud-Installation](cloud/README.md) · [26 Module und sechs Repositories](cloud/sources.lock.json) · [692 Fachanleitungen und acht weitere Quellprojekte](cloud/extensions.lock.json) · [Testläufe](https://github.com/mdg88955-cmyk/athlesio-agency/actions)
+[Cloud-Installation](cloud/README.md) · [26 Module und sechs Repositories](cloud/sources.lock.json) · [1.011 Fachanleitungen und acht weitere Quellprojekte](cloud/extensions.lock.json) · [Testläufe](https://github.com/mdg88955-cmyk/athlesio-agency/actions)
 
 Ein Einstieg wählt gezielt aus 48 Bereichen. Der Kern funktioniert auch ohne komplette Cloud-Bibliothek. Externe Dienste werden separat geprüft. Die [Kampagnenvorschau](examples/kalkblatt/spot.html) zeigt ein Beispiel ohne externes Rendering.
 

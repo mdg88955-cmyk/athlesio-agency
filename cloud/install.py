@@ -64,6 +64,7 @@ def validate_extensions(ext, db):
             require(spec["sparse"] and all(all(SAFE.fullmatch(part) for part in relative(p).parts)
                                            for p in spec["sparse"]), "unsafe source selection")
     count = 0
+    ecc = {"skills": 0, "rules": 0, "commands": 0, "agents": 0, "contexts": 0}
     for name, spec in packs.items():
         require(SAFE.fullmatch(name) and name.casefold() not in names, "duplicate or invalid collection")
         names.add(name.casefold())
@@ -72,13 +73,22 @@ def validate_extensions(ext, db):
         seen = set()
         for path, digest_id in spec["files"].items():
             parts = relative(path).parts
-            require(all(SAFE.fullmatch(part) for part in parts) and
-                    (path == "README.md" or (len(parts) >= 3 and parts[-1] == "SKILL.md")) and
+            is_doc = path == "README.md" or (len(parts) >= 3 and parts[-1] == "SKILL.md")
+            if name == "research-efficiency":
+                require(spec["repo"] == "affaan-m/ECC" and spec["rev"] == "40de59afeb0e345d880c9847ee7e4abaf77a918e", "unexpected ECC source")
+                if path != "README.md":
+                    kind = parts[0]
+                    require(kind in ecc, "unknown ECC category")
+                    is_doc = (len(parts) == 3 and parts[-1] == "SKILL.md") if kind == "skills" else (
+                        len(parts) == (3 if kind == "rules" else 2) and parts[-1].endswith(".md"))
+                    ecc[kind] += 1
+            require(all(SAFE.fullmatch(part) for part in parts) and is_doc and
                     path.casefold() not in seen and re.fullmatch("[a-f0-9]{40}", digest_id),
                     "invalid document")
             seen.add(path.casefold())
-            count += path != "README.md"
-    require(count == 692, "incomplete guide collection")
+            count += parts[-1] == "SKILL.md"
+    require(ecc == {"skills":326,"rules":121,"commands":99,"agents":72,"contexts":3}, "incomplete ECC index")
+    require(count == 1011, "incomplete guide collection")
 
 
 def collections(packs, target, install):
@@ -290,7 +300,7 @@ def main():
         verify(library/name,spec)
     print("verified",len(active),"modules",flush=True)
     collections(ext["packs"], data/"packs", install)
-    print("verified 8 reference collections (692 guides)", flush=True)
+    print("verified 8 collections (1011 skill guides plus 295 ECC role, command, rule and context references)", flush=True)
     if not args.skills_only:
         for repo, spec in {**db["repos"], **ext["repos"]}.items():
             try:
@@ -306,7 +316,7 @@ def main():
             require(same_tree(SKILL,build),"invalid core")
             build.rename(core)
     require(core.is_dir() and same_tree(SKILL,core), "core missing or changed; existing files preserved")
-    print("verified athlesio-agency 3.1.0; no provider activated")
+    print("verified athlesio-agency 3.2.0; no provider activated")
 
 
 if __name__ == "__main__":

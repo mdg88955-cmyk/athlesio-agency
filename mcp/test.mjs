@@ -1,3 +1,4 @@
+import './ecc.test.mjs'
 import './worker.test.mjs'
 import './stack.test.mjs'
 import test from 'node:test'

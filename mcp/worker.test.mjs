@@ -49,6 +49,8 @@ test('only signed read-only operations reach the five cloud tools',async()=>{
   const tools=(await rpc(sample)).result.tools
   assert.equal(tools.length,5)
   assert.ok(tools.every(t=>t.annotations.readOnlyHint && !t.annotations.openWorldHint))
+  const ecc=await rpc(msg('tools/call',{name:'agency_guide',arguments:{guide:'ecc',topic:'role architect'}}))
+  assert.equal(JSON.parse(ecc.result.content[0].text).matches[0].label,'architect')
   const search=await rpc(msg('tools/call',{name:'agency_guide',arguments:{guide:'interaction',topic:'game feel'}}))
   const result=JSON.parse(search.result.content[0].text)
   assert.equal(result.matches[0].label,'game-feel')

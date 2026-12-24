@@ -21,6 +21,8 @@ async function verify(transport){
       assert.equal(r.isError,false)
       return JSON.parse(r.content[0].text)
     }
+    const method=await invoke('agency_guide',{guide:'ecc',topic:'skill api design'})
+    assert.equal(method.matches[0].label,'api-design')
     const lookup=await invoke('agency_guide',{guide:'campaigns',topic:'marketing psychology'})
     assert.equal(lookup.matches[0].label,'marketing-psychology')
     const w=await invoke('agency_brief',{domain:'saas',scope:'design'})

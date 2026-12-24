@@ -2,6 +2,8 @@
 import {call} from './tools.mjs'
 import {strict as assert} from 'node:assert'
 const cases=[
+  [{domain:'saas',scope:'build',needs:['tdd']},700,1],
+  [{domain:'ecommerce',scope:'launch'},700,0],
   [{domain:'websites',scope:'quick'},250,0],
   [{domain:'ecommerce',scope:'full',needs:['web','tdd']},1200,2],
   [{domain:'saas',scope:'audit',needs:['review','review']},700,1],

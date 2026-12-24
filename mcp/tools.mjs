@@ -1,9 +1,10 @@
+import {catalog,searchEcc} from './ecc-index.mjs'
 import {stackTool,stack,stackFocus} from './stack.mjs'
 import { readFileSync } from 'node:fs'
 import { plan, economics } from '../skills/athlesio-agency/scripts/agency.mjs'
 import { routes, pick } from '../skills/athlesio-agency/scripts/pick.mjs'
 
-export const version = '1.2.0'
+export const version = '1.3.0'
 const domains = {
   ecommerce: ['Testprodukt → Warenkorb → Testkauf', 'Doppelte Bestätigung erzeugt höchstens eine Bestellung.', 'test_order_completed'],
   websites: ['Einstieg → Angebot → primäre Aktion', 'Tastatur, schmale Ansicht und ungültige Eingabe prüfen.', 'primary_action_completed'],
@@ -19,7 +20,7 @@ const phases = {
 }
 phases.full = ['validate','design','build','audit','growth','launch'].flatMap(k=>phases[k])
 const guides = [...new Set([...Object.keys(domains), ...plan('full','-').modules,
-  ...Object.values(routes).map(r=>r[1]), 'stack'])]
+  ...Object.values(routes).map(r=>r[1]), 'stack','ecc'])]
 // The prepared cloud image keeps optional resources outside the checkout.
 const libraryHome=process.env.ATHLESIO_HOME || (import.meta.url.startsWith('file:///workspace/athlesio-agency/')?'/workspace/athlesio-home':undefined)
 const choice = values=>({type:'string',enum:values})
@@ -36,7 +37,7 @@ export const tools = [
     domain,scope:choice(Object.keys(phases)),
     needs:{type:'array',items:choice(Object.keys(routes)),maxItems:8}
   },['domain','scope']),
-  definition('agency_guide','Read a bundled guide. Optional topic filters its collections to three pinned skill links. Use public keywords only.',{
+  definition('agency_guide','Read a bundled guide. Use guide ecc and public topic keywords for three pinned method, role or rule matches. Use public keywords only.',{
     guide:choice(guides),page:num(99),
     topic:{type:'string',minLength:2,maxLength:56,pattern:'^[a-zA-Z0-9]+(?:[ -][a-zA-Z0-9]+){0,7}$'}
   },['guide']),
@@ -60,6 +61,8 @@ function valid(s,x){
 let library
 function matches(guide, topic){
   library ??= JSON.parse(readFileSync(new URL('../cloud/extensions.lock.json',import.meta.url),'utf8')).packs
+  if(guide==='ecc'||guide==='research')return searchEcc(catalog(library['research-efficiency']),topic).hits
+    .map(({name,kind,source})=>({key:'efficiency',label:name,kind,url:source}))
   const words=[...new Set(topic.toLowerCase().split(/[ -]+/))]
   const results=[]
   for(const [key,[pack,section,,kind]] of Object.entries(routes)){
@@ -102,9 +105,9 @@ export function call(name,args){
       ...(missing.includes('failure_test')?{negativeTest}:{}),releaseAuthorized:false}
   }
   const chosen=needs.length?pick(needs,libraryHome):[]
-  const {modules,outputs}=plan(scope,domain,...chosen.map(r=>r.key))
+  const {modules,outputs,ecc}=plan(scope,domain,...chosen.map(r=>r.key))
   const focus=stackFocus(domain,scope)
-  return {domain,scope,...(focus?{stackFocus:focus}:{}),steps:phases[scope],guides:modules,outputs,
+  return {domain,scope,...(ecc?{ecc}:{}),...(focus?{stackFocus:focus}:{}),steps:phases[scope],guides:modules,outputs,
     specialists:chosen.map(({key,module,resource,checkAccess})=>({key,module,sourcePresent:!!resource,checkAccess})),
     ...(!['quick','resume'].includes(scope)?{pilot:{flow,negativeTest,metric}}:{}),externalActions:[]}
 }

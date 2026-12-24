@@ -1,6 +1,12 @@
 # Ultra Agency MCP · 1.1.0
 
-**Ein Agent und fünf Werkzeuge für Athlesio Agency Ultra 3.1.0.** Für einen schnellen Entwurf genügt der [bestehende Online-Einstieg](../START.md). Der MCP-Server läuft im vertrauenswürdigen Cloud-Projekt mit Node.js 24. Er benötigt keine Laufzeitpakete, Datenbank oder API-Schlüssel.
+**Ein Agent und fünf Werkzeuge für Athlesio Agency Ultra 3.2.0.** Für einen schnellen Entwurf genügt der [bestehende Online-Einstieg](../START.md). Der MCP-Server läuft im vertrauenswürdigen Cloud-Projekt mit Node.js 24. Er benötigt keine Laufzeitpakete, Datenbank oder API-Schlüssel.
+
+## ECC · MCP 1.3.0
+
+`agency_brief` ergänzt größere Aufgaben um `ecc.skill`, `ecc.role` und `ecc.check`. Das Lesen der Rollen startet keine Agenten. `agency_guide` mit `{"guide":"ecc","topic":"skill api design"}` liefert maximal drei feste Verweise. Die Auswahl arbeitet offline ohne Nutzerdateien.
+
+Das separate authentifizierte Gateway unterstützt zusätzlich `agency_search` mit `{"terms":"ecc role architect"}`. Nur bei einem ausdrücklichen Leseauftrag wie `{"terms":"ecc read skill api-design 0"}` lädt es eine erlaubte Datei über den geprüften Pfad von GitHub. Keine Übertragung von Suchtext oder Zugangsdaten. Die Antwort markiert den Inhalt als unvertrauenswürdige Quelle und begrenzt eine Seite auf 2.400 Zeichen. Umleitungen, Übergröße und falsche Dateiinhalte werden verworfen. Der eigenständige Server ruft keine externen Dateien ab.
 
 ## In Codex starten
 
