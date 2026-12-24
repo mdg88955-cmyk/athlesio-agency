@@ -30,10 +30,13 @@ export function catalog(pack){
   return rows
 }
 export function searchEcc(rows,input){
-  const words=terms(input).split(/[ -]+/)
+  const normalized=terms(input)
+  const words=normalized.split(/[ -]+/)
   if(words.length>10)throw Error('Use fewer terms')
   const first=Object.hasOwn(aliases,words[0])?aliases[words[0]]:words[0]
-  const filter=words.length>1&&Object.values(kinds).includes(first)?first:null
+  const literal=rows.some(row=>row.name===words.join('-'))
+  const typed=rows.some(row=>row.kind===first&&row.name===words.slice(1).join('-'))
+  const filter=words.length>1&&Object.values(kinds).includes(first)&&(!literal||typed)?first:null
   if(filter)words.shift()
   const exact=words.join('-')
   const query=[...new Set(words.map(k=>Object.hasOwn(aliases,k)?aliases[k]:k))]
@@ -42,7 +45,7 @@ export function searchEcc(rows,input){
     if(filter&&item.kind!==filter)continue
     const tokens=item.name.split('-')
     const exactName=item.name===exact
-    if(!exactName&&!query.every(w=>tokens.includes(w)||words.every(k=>tokens.includes(k))))continue
+    if(!exactName&&!query.every(w=>tokens.includes(w))&&!words.every(w=>tokens.includes(w)))continue
     const weight=exactName?0:1
     hits.push({item,weight})
   }

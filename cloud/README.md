@@ -8,7 +8,7 @@ Die [Erweiterungsliste](extensions.lock.json) fixiert acht weitere auf ausgewäh
 
 Für ein Upgrade den neuen Core zunächst in einem separaten, leeren Cloud-Home prüfen und erst nach erfolgreicher Abnahme dorthin wechseln. Vorhandene Installationen werden nicht überschrieben. Ein Verweis auf die geprüfte Skill-Version genügt für die neuen integrierten Leitfäden. Die Suche im MCP liest bei der ersten Anfrage mit Suchbegriff nur die Versionsliste aus `cloud/extensions.lock.json`. Ihr Inhalt wird weder als ausführbare Anleitung noch als öffentliches Dateiverzeichnis bereitgestellt.
 
-Der ECC-Bestand gehört zum Paket `research-efficiency`. Der Installer prüft 621 freigegebene Dokumente und die README am festgelegten Commit. Er entpackt nur aufgeführte Markdown-Dateien und prüft ihre Git-Blob-ID. Die 326 Skilltexte enthalten die sieben bisherigen Module. Rollen, Regeln, Befehlsbeschreibungen und Kontexte sind inaktive Nachschlagewerke. Der reguläre Server verarbeitet nur den Index und eigene Leitfäden.
+Der ECC-Bestand gehört zum Paket `research-efficiency`. Der Installer prüft 621 freigegebene Dokumente und die README am festgelegten Commit. Er entpackt nur aufgeführte Markdown-Dateien und prüft ihre Git-Blob-ID. Die 326 Skilltexte enthalten die sieben bisherigen Module. Rollen, Regeln, Befehlsbeschreibungen und Kontexte sind inaktive Nachschlagewerke. Der reguläre Server verarbeitet nur den Index und eigene Leitfäden. Die Suchfunktion unterscheidet vollständige Namen wie `context-budget` von Typfiltern wie `context review`.
 
 ## Einrichten
 

@@ -23,6 +23,8 @@ test('every ECC document is discoverable by type and slug without remote access'
     assert.ok(row.source.endsWith('.md'))
     assert.ok(('ecc read '+row.kind+' '+row.name+' 19').length<=64)
   }
+  assert.equal(select('context budget').hits[0].name,'context-budget')
+  assert.equal(select('ecc context review').hits[0].kind,'context')
   assert.equal(select('ecc rolle architect').hits[0].kind,'role')
   assert.equal(select('ecc regel swift testing').hits[0].kind,'rule')
   assert.deepEqual(select('ecc missing example data').hits,[])
