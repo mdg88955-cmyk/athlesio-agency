@@ -124,6 +124,9 @@ export function labKey(scope,needs) {
   const routes={architecture:'explain',handoff:'onboard',review:'diff',incident:'diff',
     video:'film',motion:'film',react:'remotion',render:'studio',components:'studio',
     web:'tokens',mobile:'tokens',assets:'brand',system:'tokens',boundaries:'compose',browser:'react'}
-  for(const n of needs)if(Object.hasOwn(routes,n))return routes[n]
+  for(const n of needs){
+    if(n==='motion'&&needs.includes('react'))continue
+    if(Object.hasOwn(routes,n))return routes[n]
+  }
   return ({audit:'diff',resume:'diff',design:'tokens'})[scope]
 }

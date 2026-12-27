@@ -34,6 +34,7 @@ test('brief adds one relevant method, keeps quick responses small',()=>{
   assert.equal(plan('design').lab,'tokens')
   assert.equal(plan('build',['video','web']).lab,'film')
   assert.equal(plan('build',['react']).lab,'remotion')
+  assert.equal(plan('build',['motion','react']).lab,'remotion')
   assert.equal(plan('build',['architecture']).lab,'explain')
   assert.equal(plan('build',['boundaries']).lab,'compose')
   for(const label of ['same','changed','unresolved','global','blocked'])
