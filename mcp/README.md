@@ -1,8 +1,12 @@
-# Ultra Agency MCP · 1.1.0
+# Ultra Agency MCP · 1.4.0
 
-**Ein Agent und fünf Werkzeuge für Athlesio Agency Ultra 3.2.0.** Für einen schnellen Entwurf genügt der [bestehende Online-Einstieg](../START.md). Der MCP-Server läuft im vertrauenswürdigen Cloud-Projekt mit Node.js 24. Er benötigt keine Laufzeitpakete, Datenbank oder API-Schlüssel.
+**Ein Agent und sechs Werkzeuge für Athlesio Agency Ultra 3.3.0.** Für einen schnellen Entwurf genügt der [bestehende Online-Einstieg](../START.md). Der MCP-Server läuft im vertrauenswürdigen Cloud-Projekt mit Node.js 24. Er benötigt keine Laufzeitpakete, Datenbank oder API-Schlüssel.
 
-## ECC · MCP 1.3.0
+## Athlesio Lab
+
+`agency_lab` verarbeitet kurze, öffentliche Prüfmuster. Beispielsweise liefert `{"query":"timing 30 63 8 8 8 8 8 8 8 7"}` genau 1.890 Frames. Der Agent liest bei Bedarf genau eine kurze Methodenkarte. Die bisherige Suche am OAuth-Zugang akzeptiert `lab list` und `lab palette ecommerce`. [Referenz](../skills/athlesio-agency/references/lab.md) und [Grenzen](../cloud/LAB.md).
+
+## ECC · seit MCP 1.3.0
 
 `agency_brief` ergänzt größere Aufgaben um `ecc.skill`, `ecc.role` und `ecc.check`. Das Lesen der Rollen startet keine Agenten. `agency_guide` mit `{"guide":"ecc","topic":"skill api design"}` liefert maximal drei feste Verweise. Die Auswahl arbeitet offline ohne Nutzerdateien.
 
@@ -75,7 +79,7 @@ Beim Zusammenstellen wurden die offiziellen Repositories, Releases, Commit-Signa
 
 - **stdio** startet mit `node mcp/server.mjs` aus dem Projektstamm. Für andere Arbeitsverzeichnisse den absoluten Pfad zur Datei verwenden. Beenden der Sitzung beendet den Prozess.
 - **Streamable HTTP** startet optional mit `node mcp/server.mjs --http` nur auf `http://127.0.0.1:8787/mcp`. Zustandslose POST-Anfragen mit JSON-Antworten, kein SSE-Abonnement. Maximal 32 KiB pro Nachricht. Keine öffentliche Freigabe. Ein externer Anschluss erfordert einen separat geschützten Zugang und eine kompatible [ChatGPT-Verbindung](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt-beta).
-- Keine freien Dateipfade, Shell-Befehle, externen URLs oder Zugangsdaten als Eingaben. Die fünf Werkzeuge lesen ausschließlich erlaubte Informationen, versenden keine Daten an Drittanbieter und verändern keinen Projektzustand. Maßgeblich bleiben die [Freigaberegeln](../skills/athlesio-agency/references/security.md).
+- Keine freien Dateipfade, Shell-Befehle, externen URLs oder Zugangsdaten als Eingaben. Die sechs Werkzeuge lesen ausschließlich erlaubte Informationen, versenden keine Daten an Drittanbieter und verändern keinen Projektzustand. Maßgeblich bleiben die [Freigaberegeln](../skills/athlesio-agency/references/security.md).
 
 ## Qualität und Updates
 
@@ -91,7 +95,7 @@ Verbesserungen mit belegtem Nutzen einzeln auf einem eigenen Zweig vorbereiten. 
 
 ## Privater Betrieb auf Vercel
 
-Der Einstieg für ChatGPT bleibt das OAuth-Gateway. Der Vercel-Dienst verarbeitet die fünf lesenden Werkzeuge. Er benötigt weder Modellzugang noch eine Verbindung zu einem Arbeitsplatz. Eine separat eingerichtete lokale Gemini-Anbindung gehört nicht zum Vercel-Dienst.
+Der Einstieg für ChatGPT bleibt das OAuth-Gateway. Der Vercel-Dienst verarbeitet die sechs lesenden Werkzeuge. Er benötigt weder Modellzugang noch eine Verbindung zu einem Arbeitsplatz. Eine separat eingerichtete lokale Gemini-Anbindung gehört nicht zum Vercel-Dienst.
 
 * Das GitHub-Repository mit Vercel verbinden und den Produktionszweig auf `main` setzen. Das Projekt verwendet Node.js 24 in Frankfurt. Es gibt keine zusätzlichen Laufzeitpakete. Nur Dateien in `public` werden als statische Inhalte ausgegeben.
 * Ausschließlich den öffentlichen Ed25519-Prüfschlüssel als `AGENCY_VERIFY_KEY` in Production setzen, im Format SPKI und Base64url ohne Padding. Der private Schlüssel verbleibt im Gateway. Die Funktion bleibt ohne gültige Konfiguration geschlossen. Der Zugang zu ChatGPT erfolgt über die bestehende OAuth-Adresse.

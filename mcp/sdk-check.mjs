@@ -14,13 +14,14 @@ async function verify(transport){
     assert.equal(c.getServerVersion().name,'ultra-agency-mcp')
     await c.ping()
     const {tools}=await c.listTools()
-    assert.equal(tools.length,5)
+    assert.equal(tools.length,6)
     for(const t of tools)assert.equal(t.annotations.readOnlyHint,true)
     const invoke=async(name,args)=>{
       const r=await c.callTool({name,arguments:args})
       assert.equal(r.isError,false)
       return JSON.parse(r.content[0].text)
     }
+    assert.equal((await invoke('agency_lab',{query:'timing 30 63 8 8 8 8 8 8 8 7'})).totalFrames,1890)
     const method=await invoke('agency_guide',{guide:'ecc',topic:'skill api design'})
     assert.equal(method.matches[0].label,'api-design')
     const lookup=await invoke('agency_guide',{guide:'campaigns',topic:'marketing psychology'})

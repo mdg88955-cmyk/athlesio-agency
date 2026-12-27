@@ -1,0 +1,81 @@
+{
+  "diff": {
+    "repo": "KnowifyLab/Understand-Anything",
+    "rev": "c52a8315e7e6df3c56cac6313a3d3dd9cbd7900a",
+    "path": "understand-anything-plugin/skills/understand-diff/SKILL.md",
+    "blob": "5c094f0c4a04d2e461d7dedff143a7b2317bda7b"
+  },
+  "explain": {
+    "repo": "KnowifyLab/Understand-Anything",
+    "rev": "c52a8315e7e6df3c56cac6313a3d3dd9cbd7900a",
+    "path": "understand-anything-plugin/skills/understand-explain/SKILL.md",
+    "blob": "44cce6d946868a51c9290ca1f9836cb7a8cd134a"
+  },
+  "onboard": {
+    "repo": "KnowifyLab/Understand-Anything",
+    "rev": "c52a8315e7e6df3c56cac6313a3d3dd9cbd7900a",
+    "path": "understand-anything-plugin/skills/understand-onboard/SKILL.md",
+    "blob": "8d0401ea739b93cd1d78d52cc5709996bd5bde21"
+  },
+  "film": {
+    "repo": "Leonxlnx/cinetic",
+    "rev": "07e41b240ad41e3831732b2257e491882b6c4ef3",
+    "path": "skills/cinetic/SKILL.md",
+    "blob": "9bd7913b9f718bc30186f5f8b62cbbb52c25e5e3"
+  },
+  "studio": {
+    "repo": "Leonxlnx/cinetic",
+    "rev": "07e41b240ad41e3831732b2257e491882b6c4ef3",
+    "path": "skills/cinetic-studio/SKILL.md",
+    "blob": "9aeed85c2ec22538663bcf2f0618a9916e5e23db"
+  },
+  "remotion": {
+    "repo": "heygen-com/hyperframes",
+    "rev": "c4167f976934083b7245c5c01fce1df52d387021",
+    "path": "skills/remotion-to-hyperframes/SKILL.md",
+    "blob": "7e9e4bd1848b3ab792a3bfc7c42ae5a150b83b67"
+  },
+  "slides": {
+    "repo": "heygen-com/hyperframes",
+    "rev": "c4167f976934083b7245c5c01fce1df52d387021",
+    "path": "skills/slideshow/SKILL.md",
+    "blob": "b14607e1ecd0d63e9067a44a790b0faf76bdd3aa"
+  },
+  "tokens": {
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "rev": "6232af2d96dd32274d7fbbac67c3ae3f3fffc71d",
+    "path": ".claude/skills/design-system/SKILL.md",
+    "blob": "804e553325fedc49dd7e75c30c6cffeebaa6650b"
+  },
+  "brand": {
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "rev": "6232af2d96dd32274d7fbbac67c3ae3f3fffc71d",
+    "path": ".claude/skills/brand/SKILL.md",
+    "blob": "3eddf309084e6c4493fa19a6b31e755703ba5e86"
+  },
+  "react": {
+    "repo": "vercel-labs/agent-skills",
+    "rev": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+    "path": "skills/react-best-practices/SKILL.md",
+    "blob": "f5a51b96071cb285913badc2376c2aa56d9124a7"
+  },
+  "compose": {
+    "repo": "vercel-labs/agent-skills",
+    "rev": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+    "path": "skills/composition-patterns/SKILL.md",
+    "blob": "c254967f2c09fab17a8c2f123a4f1d55d95a4eae"
+  },
+  "colors": {
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "rev": "6232af2d96dd32274d7fbbac67c3ae3f3fffc71d",
+    "path": ".claude/skills/ui-ux-pro-max/data/colors.csv",
+    "blob": "316d3c36d349f6702f4cd071356c14edd14610b9"
+  },
+  "lint": {
+    "repo": "heygen-com/hyperframes",
+    "rev": "c4167f976934083b7245c5c01fce1df52d387021",
+    "path": "skills/remotion-to-hyperframes/scripts/lint_source.py",
+    "blob": "5b72eec0cadd095c244c55d275fd447e3911e7dc",
+    "sha256": "6043611ad04ce16d2ef5596822eb2887e865ed9759c8e528471b994dff7d88b1"
+  }
+}

@@ -1,12 +1,16 @@
 # Athlesio Agency Ultra
 
-**Founder OS · v3.2.0 · Deutsch / English**
+**Founder OS · v3.3.0 · Deutsch / English**
 
 Ein Briefing für Onlineshops, Websites, Apps, Spiele und SaaS. Athlesio Agency verbindet Geschäftsmodell, Design, Entwicklung, Wirtschaftlichkeit und Markteinführung. Ein kurzer Auftrag lädt nur die dafür benötigten Anleitungen.
 
 **[Hier starten · Start here](START.md)** · [Skill](skills/athlesio-agency/SKILL.md) · [Kalkblatt-Demo](examples/kalkblatt/) · [Prüfbericht v2](VERIFICATION.md) · [MIT](LICENSE)
 
 **[Ultra Agency MCP · Agent, Werkzeuge und Demo](mcp/README.md)** · [Automatische Prüfung](https://github.com/mdg88955-cmyk/athlesio-agency/actions/workflows/ultra-agency.yml)
+
+## Gezielte Prüfungen
+
+[Elf neue Methoden und vier Berechnungen](skills/athlesio-agency/references/lab.md) ergänzen die Planung. Die Cloud kann Schnittlängen und Textkontrast direkt prüfen. Für private Projekte stehen eine Analyse der Änderungsfolgen und ein begrenzter Remotion-Test bereit. Der [Prüfbericht](cloud/LAB.md) trennt externe Quellen, freigegebene Funktionen und offene Grenzen.
 
 ## ECC als Fachbibliothek
 

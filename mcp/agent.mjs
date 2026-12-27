@@ -31,6 +31,7 @@ export async function run(brief){
     send({method:'notifications/initialized'})
     const work=await tool('agency_brief',{scope,domain,needs})
     const result={work}
+    if(work.lab)result.method=await tool('agency_lab',{query:work.lab})
     if(Object.hasOwn(brief,'stack')){
       if(!record(brief.stack))throw Error('Invalid stack options')
       result.stack=await tool('agency_stack',{focus:work.stackFocus,...brief.stack})

@@ -115,5 +115,50 @@ class Tests(unittest.TestCase):
             self.assertFalse((root/".local/share/athlesio/3.0.0/skills").exists())
 
 
+    def test_lab_allowlist(self):
+        for bad in [{"repo":"unknown/example"}, {"rev":"main"}, {"blob":"broken"},
+                    {"path":"../guide/SKILL.md"}, {"path":"tool.sh"}]:
+            table = i.lab_entries()
+            table["diff"].update(bad)
+            with patch.object(i.json,"loads",return_value=table), self.assertRaises(ValueError):
+                i.lab_entries()
+
+    def test_lab_rejects_modified_runner(self):
+        import runpy
+        check = runpy.run_path(str(i.SKILL/"scripts/check_remotion.py"))["run"]
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work).resolve()
+            (folder/"lint.txt").write_text("wrong")
+            with patch.object(i.subprocess,"run") as spawn:
+                for data in [b" ",b"",b"z"*65537]:
+                    with self.assertRaises(ValueError):
+                        check(data, folder)
+                spawn.assert_not_called()
+
+    @unittest.skipUnless(i.os.environ.get("GITHUB_ACTIONS")=="true", "isolated cloud test")
+    def test_approved_runner(self):
+        import csv
+        import runpy
+        check = runpy.run_path(str(i.SKILL/"scripts/check_remotion.py"))["run"]
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve()
+            folder = root/"lab"
+            i.lab_install(folder, True)
+            i.lab_install(folder, False)
+            rows = list(csv.reader((folder/"colors.txt").read_text(encoding="utf-8").splitlines()))
+            raw = (i.SKILL/"scripts/lab.mjs").read_text(encoding="utf-8")
+            table = json.JSONDecoder().raw_decode(raw.split("const palettes = ",1)[1])[0]
+            for key, index in {"saas":1,"ecommerce":3,"websites":11,"games":12,"apps":16}.items():
+                row = next(item for item in rows if item[0]==str(index))
+                self.assertEqual(table[key], [row[i].removeprefix("#") for i in [2,3,6,7,8,9]])
+            blocked = check(b"const [n,setN]=useState(0)",folder)
+            self.assertEqual(blocked["rules"], ["r2hf/use-state"])
+            self.assertEqual(blocked["blockers"],1)
+            self.assertEqual(check(b"const x=useCurrentFrame()",folder)["blockers"],0)
+            self.assertEqual(check(b"const step=useMemo(()=>3,[])",folder)["warnings"],1)
+            (folder/"film.txt").write_bytes(b"wrong")
+            with self.assertRaises(ValueError):
+                i.lab_install(folder, True)
+
 if __name__=="__main__":
     unittest.main()

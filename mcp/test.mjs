@@ -1,3 +1,4 @@
+import './lab.test.mjs'
 import './ecc.test.mjs'
 import './worker.test.mjs'
 import './stack.test.mjs'
@@ -82,7 +83,7 @@ test('JSON-RPC handles negotiation, invalid frames and redaction',()=>{
   assert.equal(request('initialize',{}).error.code,-32602)
   assert.equal(request('initialize',{protocolVersion:'future',capabilities:{},clientInfo:{name:'demo',version:'1'}}).result.protocolVersion,'2025-11-25')
   assert.equal(handle('{"jsonrpc":"2.0","method":"notifications/initialized"}',state),undefined)
-  assert.equal(request('tools/list').result.tools.length,5)
+  assert.equal(request('tools/list').result.tools.length,6)
   const need=request('tools/call',{name:'agency_stack',arguments:{focus:'web',target:'vercel_preview',vercelState:'ERROR'}})
   assert.equal(JSON.parse(need.result.content[0].text).next,'review_failure')
   assert.equal(request('unknown').error.code,-32601)

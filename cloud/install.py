@@ -258,6 +258,59 @@ def same_tree(left, right):
     return manifest(left) == manifest(right)
 
 
+# Inert source texts. Only the separate private runner can opt into the
+# one reviewed Python file, subject to its independently compiled SHA-256 pin.
+LAB_OWNERS = {
+    "diff": "KnowifyLab/Understand-Anything",
+    "explain": "KnowifyLab/Understand-Anything",
+    "onboard": "KnowifyLab/Understand-Anything",
+    "film": "Leonxlnx/cinetic",
+    "studio": "Leonxlnx/cinetic",
+    "remotion": "heygen-com/hyperframes",
+    "slides": "heygen-com/hyperframes",
+    "tokens": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "brand": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "react": "vercel-labs/agent-skills",
+    "compose": "vercel-labs/agent-skills",
+    "colors": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "lint": "heygen-com/hyperframes"
+}
+
+
+def lab_entries():
+    table = json.loads((ROOT/"cloud/lab.lock.json").read_text())
+    require(set(table) == set(LAB_OWNERS), "unexpected lab catalog")
+    for key, spec in table.items():
+        require(spec["repo"] == LAB_OWNERS[key] and re.fullmatch("[a-f0-9]{40}", spec["rev"])
+                and re.fullmatch("[a-f0-9]{40}", spec["blob"]), "unexpected lab origin")
+        parts = relative(spec["path"]).parts
+        require(all(SAFE.fullmatch(v) or (i == 0 and v == ".claude") for i, v in enumerate(parts)),
+                "unexpected lab path")
+        require(parts[-1] == {"lint":"lint_source.py", "colors":"colors.csv"}.get(key, "SKILL.md"),
+                "unexpected lab file")
+    return table
+
+
+def lab_install(dest, install):
+    table = lab_entries()
+    manifest = {"repo": "verified", "files": {k+".txt": s["blob"] for k, s in table.items()}}
+    if install and not dest.exists() and not dest.is_symlink():
+        with tempfile.TemporaryDirectory(dir=dest.parent) as stage:
+            build = Path(stage)/"sources"
+            entries = [
+                (f"https://raw.githubusercontent.com/{s['repo']}/{s['rev']}/{s['path']}",
+                 build/(k+".txt"), s["blob"], True)
+                for k, s in table.items()
+            ]
+            with cf.ThreadPoolExecutor(4) as pool:
+                list(pool.map(one_file, entries))
+            verify(build, manifest)
+            build.rename(dest)
+    verify(dest, manifest)
+    require(hashlib.sha256((dest/"lint.txt").read_bytes()).hexdigest() ==
+            "6043611ad04ce16d2ef5596822eb2887e865ed9759c8e528471b994dff7d88b1", "incorrect lint source")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("install","check"))
@@ -299,6 +352,9 @@ def main():
     for name,spec in active.items():
         verify(library/name,spec)
     print("verified",len(active),"modules",flush=True)
+    if not args.skills_only:
+        lab_install(data/"lab-3.3", install)
+        print("verified 11 lab guides, 1 palette table and 1 pinned utility", flush=True)
     collections(ext["packs"], data/"packs", install)
     print("verified 8 collections (1011 skill guides plus 295 ECC role, command, rule and context references)", flush=True)
     if not args.skills_only:
@@ -316,7 +372,7 @@ def main():
             require(same_tree(SKILL,build),"invalid core")
             build.rename(core)
     require(core.is_dir() and same_tree(SKILL,core), "core missing or changed; existing files preserved")
-    print("verified athlesio-agency 3.2.0; no provider activated")
+    print("verified athlesio-agency 3.3.0; no provider activated")
 
 
 if __name__ == "__main__":

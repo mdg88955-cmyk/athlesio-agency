@@ -3,7 +3,7 @@ name: athlesio-agency
 description: Plan, design, build, review or launch shops, sites, apps, games and SaaS, including media, fixes and handoffs. Für Projektaufträge von der Idee bis zum getesteten Produkt, auch !aa und !aa full.
 license: MIT
 metadata:
-  version: "3.2.0"
+  version: "3.3.0"
 ---
 
 # Athlesio Agency Ultra
@@ -13,6 +13,10 @@ Match the user's language. Default German, EUR, zero external spend. Reuse evide
 ## ECC in every task
 
 Keep Athlesio in charge. Reuse verified work, identify the main uncertainty, choose the smallest adequate check and report remaining risk. Answer simple questions directly. For substantive work use the plan's ECC method and review perspective. Read [ECC](references/ecc.md) only to resolve a specialist choice. Fetch at most one relevant reference at a time. Never start subagents, hooks, external services, learning or tracking from a reference.
+
+## Targeted checks
+
+For changes reuse verified results only for matching content, dependencies, configuration and tests. Start narrow, then follow affected callers when evidence is missing. Widen to a full review only for unresolved system-wide risks or an unreliable baseline. Respect access and budget first. For code impact, UI colors or video cuts use [Lab](references/lab.md) only as needed. Use the brief's lab key when present. Keep private graphs and code in the authorized private project. Never send them through MCP.
 
 ## Route by outcome
 

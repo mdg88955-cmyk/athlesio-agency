@@ -1,6 +1,10 @@
-# Cloud-Installation · 3.2.0
+# Cloud-Installation · 3.3.0
 
 Nur für eine dafür vorgesehene Linux-Cloud-Umgebung mit Python 3.10+, Git und Node 22.20+. Der Core bleibt das einzige automatisch erkennbare Skill-Paket. Die Bibliothek belegt Speicher auf dem Cloud-Rechner. Für den Chat über einen Link genügt weiterhin der Core.
+
+## Neue Prüfungen
+
+Die vollständige Cloud-Installation enthält zusätzlich [elf Methoden, eine Farbtabelle und ein Prüfprogramm](LAB.md) unter `lab-3.3`. Der Modus `--skills-only` lässt diese separaten Quellen aus. Die Prüfung einzelner Remotion-Dateien erfordert den vollständigen GitHub-Teil. Geschützte Projektinhalte verbleiben in der privaten Umgebung.
 
 ## Erweiterungen
 

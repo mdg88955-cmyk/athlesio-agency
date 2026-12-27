@@ -39,7 +39,7 @@ test('reject altered, stale or oversized requests without echoing content',async
   assert.equal((await execute(req('invalid'),env,now)).status,400)
   assert.equal((await execute(req(sample,{headers:{'content-type':'text/plain'}}),env,now)).status,415)
 })
-test('only signed read-only operations reach the five cloud tools',async()=>{
+test('only signed read-only operations reach the six cloud tools',async()=>{
   const rpc=async raw=>{
     const res=await execute(req(raw),env,now)
     assert.equal(res.status,200)
@@ -47,7 +47,7 @@ test('only signed read-only operations reach the five cloud tools',async()=>{
     return res.json()
   }
   const tools=(await rpc(sample)).result.tools
-  assert.equal(tools.length,5)
+  assert.equal(tools.length,6)
   assert.ok(tools.every(t=>t.annotations.readOnlyHint && !t.annotations.openWorldHint))
   const ecc=await rpc(msg('tools/call',{name:'agency_guide',arguments:{guide:'ecc',topic:'role architect'}}))
   assert.equal(JSON.parse(ecc.result.content[0].text).matches[0].label,'architect')
@@ -56,6 +56,7 @@ test('only signed read-only operations reach the five cloud tools',async()=>{
   assert.equal(result.matches[0].label,'game-feel')
   assert.equal(result.matches[0].key,'gamefeel')
   const inputs={
+    agency_lab:{query:'contrast 000000 ffffff'},
     agency_stack:{focus:'web',target:'vercel_preview',vercelState:'READY'},
     agency_brief:{domain:'websites',scope:'quick'},
     agency_economics:{priceCents:1000,variableCents:400,fixedCents:900,volume:2},
