@@ -39,6 +39,12 @@ test('quick skips guides and overlapping specialists are removed',()=>{
   const w=brief({domain:'apps',scope:'design',needs:['motion','react','questions','interview']})
   assert.deepEqual(w.specialists.map(s=>s.key),['react','interview'])
 })
+test('game brief turns lost focus into a reset test',()=>{
+  const game=brief({domain:'games',scope:'build'})
+  assert.match(game.pilot.negativeTest,/Fokusverlust/)
+  assert.match(game.pilot.negativeTest,/Eingaben/)
+  assert.match(game.pilot.negativeTest,/Timer/)
+})
 test('every allowlisted guide paginates without truncation',()=>{
   for(const guide of schema('agency_guide').guide.enum){
     let all='',page=0
