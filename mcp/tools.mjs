@@ -10,7 +10,7 @@ const domains = {
   ecommerce: ['Testprodukt → Warenkorb → Testkauf', 'Doppelte Bestätigung erzeugt höchstens eine Bestellung.', 'test_order_completed'],
   websites: ['Einstieg → Angebot → primäre Aktion', 'Tastatur, schmale Ansicht und ungültige Eingabe prüfen.', 'primary_action_completed'],
   apps: ['Kaltstart → Kernaktion → Rückkehr', 'Abbruch, Offlinebetrieb und Wiederaufnahme prüfen.', 'first_task_completed'],
-  games: ['Start → Spielrunde → Neustart', 'Nach Neustart sind Punkte, Eingaben und Timer zurückgesetzt.', 'round_completed'],
+  games: ['Start → Spielrunde → Neustart', 'Bei Fokusverlust und nach Neustart sind gehaltene Eingaben, Punkte und Timer zurückgesetzt.', 'round_completed'],
   saas: ['Testkonto → erster Nutzwert → Wiederkehr', 'Ein zweites Testkonto sieht keine fremden Daten.', 'first_value_reached']
 }
 const phases = {
